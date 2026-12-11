@@ -131,7 +131,7 @@ explorePlot <- function(p, selectable = FALSE, maxChar = 10, ...) {
       });
       // Download button
       document.getElementById('btn-download').addEventListener('click', function() {
-        var csv = 'Simulation\\n' + Array.from(simSelected).join('\\n');
+        var csv = 'Simulation\\n' + Array.from(simSelected).join('\\n') + '\\n';
         var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
