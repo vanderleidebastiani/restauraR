@@ -1,5 +1,5 @@
-#' @rdname viewResults2
-#' @include viewResults2.R
+#' @rdname viewResults
+#' @include viewResults.R
 #' @encoding UTF-8
 #' @keywords MainFunction
 #' @export
@@ -165,5 +165,7 @@ plotResultsScatter <- function(x, parameters, showReference = TRUE, showSuppleme
       suppressWarnings(ggplot2::geom_point(data = resResults, size = 1.6, col = pal, mapping = ggplot2::aes(customdata = .data[["Combination"]]))) +
       themeRestauraR(baseSize = 15)
   }
+  # Adding isSelectable attribute
+  p <- structure(p, isSelectable = TRUE)
   return(p)
 }

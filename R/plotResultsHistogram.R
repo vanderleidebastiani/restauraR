@@ -1,5 +1,5 @@
-#' @rdname viewResults2
-#' @include viewResults2.R
+#' @rdname viewResults
+#' @include viewResults.R
 #' @encoding UTF-8
 #' @keywords MainFunction
 #' @export

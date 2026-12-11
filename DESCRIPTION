@@ -1,8 +1,8 @@
 Package: restauraR
 Type: Package
 Title: Restore Ecosystem Services and Biodiversity Through Trait-Based Approaches
-Version: 0.0.8
-Date: 2026-11-05
+Version: 0.0.9
+Date: 2026-12-10
 Authors@R: c(person(given = c("Vanderlei", "J."),
                       family = "Debastiani",
                       role = c("aut", "cre"),
@@ -27,8 +27,10 @@ Imports:
     ggplot2,
     R2HTML,
     tableHTML,
-    ComplexUpset,
+    ggupset,
     ggridges,
+    plotly,
+    htmlwidgets,
     scales,
     knitr,
     rprojroot,
@@ -37,7 +39,6 @@ Imports:
     grDevices,
     DiagrammeR,
     BAT
-Suggests: plotly
 Description: Create restoration solutions to assemble communities from a regional species pool to achieve multiple functional targets based on simulation.
 License: GPL (>= 3)
 Encoding: UTF-8
@@ -55,6 +56,8 @@ Collate:
     'computeParameters.R'
     'computeMultifunctionality.R'
     'createReport.R'
+    'viewResults.R'
+    'explorePlot.R'
     'extractNamesLogicTest.R'
     'extractParameters.R'
     'extractResults.R'
@@ -71,9 +74,9 @@ Collate:
     'mergeSimulations.R'
     'optimiseSelection.R'
     'paletteRestauraR.R'
-    'viewResults2.R'
     'plotResultsConvexHull.R'
     'plotResultsDumbbell.R'
+    'plotResultsForest.R'
     'plotResultsHistogram.R'
     'plotResultsParallelCoordinate.R'
     'plotResultsRidges.R'
@@ -97,6 +100,4 @@ Collate:
     'summary.simRestSelect.R'
     'themeRestauraR.R'
     'vectorClass.R'
-    'viewResults.R'
-    'viewMultifunctionality.R'
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

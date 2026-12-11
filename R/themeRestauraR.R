@@ -18,7 +18,8 @@ themeRestauraR <- function(baseSize = 10, legendPosition = "right"){
     axis.title = ggplot2::element_text(size = baseSize*0.9, face = "bold"),
     axis.text.y = ggplot2::element_text(size = baseSize*0.8, hjust = 1),
     axis.text.x = ggplot2::element_text(size = baseSize*0.8, angle = 0, vjust = 1),
-    axis.line = ggplot2::element_line(linewidth = 0.5),
+    # axis.line = ggplot2::element_line(linewidth = 0.5),
+    axis.line = ggplot2::element_blank(),
     # Legend
     legend.key = ggplot2::element_blank(),
     legend.position = legendPosition,
@@ -26,7 +27,7 @@ themeRestauraR <- function(baseSize = 10, legendPosition = "right"){
     legend.title = ggplot2::element_text(size = baseSize*0.8, face = "bold"),
     legend.text = ggplot2::element_text(size = baseSize*0.7),
     # Background
-    panel.border = ggplot2::element_rect(fill = NA, linewidth = 0.5),
+    panel.border = ggplot2::element_rect(fill = NA, linewidth = 0.8),
     plot.background = ggplot2::element_rect(fill = "#ffffff", color = NA),
     panel.background = ggplot2::element_rect(fill  = "#ffffff", color = NA),
     legend.background = ggplot2::element_rect(fill = "#ffffff", color = NA),

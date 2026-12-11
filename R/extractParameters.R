@@ -22,29 +22,34 @@ extractParameters <- function(x, parameters = NULL, showSimulation = TRUE, showR
     xPar <- x$selection$results
   }
   varNames <- colnames(xPar)
+  if(!"Scenario" %in% varNames){
+    xPar$Scenario <- NA
+  }
   if(!"Site" %in% varNames){
     xPar$Site <- NA
-  } 
+  }
   xPar$ResultType <- "Simulation"
   if(!showSimulation){
     xPar <- xPar[0, , drop = FALSE]
   }
   # nSim <- nrow(xPar)
   if(is.null(parameters)){
-    parameters <- varNames[!varNames %in% c("Simulation", "Site")]
+    parameters <- varNames[!varNames %in% c("Scenario", "Simulation", "Site")]
   } else{
     if(!inherits(parameters, "character") || !all(parameters %in% varNames)){
       stop("The parameters argument must be a character vector specifying one or more column names from the results")
     }
   }
-  xPar <- xPar[, c("ResultType", "Simulation", "Site", parameters), drop = FALSE]
+  extractVars <- c("ResultType", "Scenario", "Simulation", "Site", parameters)
+  xPar <- xPar[, extractVars, drop = FALSE]
   # Merge results - simulations, reference and supplementary
   if(!is.null(x$reference$results) && is.null(x$supplementary$results) && showReference){
     reference <- x$reference$results
     reference$Site <- rownames(reference)
     reference$ResultType <- "Reference"
+    reference$Scenario <- NA
     reference$Simulation <- NA
-    reference <- reference[, c("ResultType", "Simulation", "Site", parameters), drop = FALSE]
+    reference <- reference[, extractVars, drop = FALSE]
     # nRef <- nrow(reference)
     # This sequence is important for split the results
     xPar <- rbind(reference, xPar)
@@ -53,8 +58,9 @@ extractParameters <- function(x, parameters = NULL, showSimulation = TRUE, showR
     supplementary <- x$supplementary$results
     supplementary$Site <- rownames(supplementary)
     supplementary$ResultType <- "Supplementary"
+    supplementary$Scenario <- NA
     supplementary$Simulation <- NA
-    supplementary <- supplementary[, c("ResultType", "Simulation", "Site", parameters), drop = FALSE]
+    supplementary <- supplementary[, extractVars, drop = FALSE]
     # nSupple <- nrow(supplementary)
     # This sequence is important for split the results
     xPar <- rbind(xPar, supplementary)
@@ -63,14 +69,16 @@ extractParameters <- function(x, parameters = NULL, showSimulation = TRUE, showR
     reference <- x$reference$results
     reference$Site <- rownames(reference)
     reference$ResultType <- "Reference"
+    reference$Scenario <- NA
     reference$Simulation <- NA
-    reference <- reference[, c("ResultType", "Simulation", "Site", parameters), drop = FALSE]
+    reference <- reference[, extractVars, drop = FALSE]
     # nRef <- nrow(reference)
     supplementary <- x$supplementary$results
     supplementary$Site <- rownames(supplementary)
     supplementary$ResultType <- "Supplementary"
+    supplementary$Scenario <- NA
     supplementary$Simulation <- NA
-    supplementary <- supplementary[, c("ResultType", "Simulation", "Site", parameters), drop = FALSE]
+    supplementary <- supplementary[, extractVars, drop = FALSE]
     # nSupple <- nrow(supplementary)
     if(showReference && showSupplementary){
       # This sequence is important for split the results

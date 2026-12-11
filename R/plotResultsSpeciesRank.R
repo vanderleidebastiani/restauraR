@@ -1,5 +1,5 @@
-#' @rdname viewResults2
-#' @include viewResults2.R
+#' @rdname viewResults
+#' @include viewResults.R
 #' @encoding UTF-8
 #' @keywords MainFunction
 #' @export
@@ -8,13 +8,16 @@ plotResultsSpeciesRank <- function(x, highlight = c("ResultType", "Site", "Simul
   if(!inherits(x, "simRestSelect")){
     stop("The x argument must be of class simRestSelect")
   }
-  HIGHLIGHT <- c("ResultType", "Site", "Simulation")
+  HIGHLIGHT <- c("ResultType", "Scenario", "Site", "Simulation")
   highlight <- match.arg(highlight, HIGHLIGHT)
   dataPlot <- extractResults(x, type = "simComposition", dbFormat = TRUE)
   dataPlot$Rank <- stats::ave(-dataPlot$Abundance, dataPlot$Site, FUN = rank)
   dataPlot$ResultType <- "Simulation"
   simGroup <- x$selection$group
   groupNames <- colnames(simGroup)
+  if(!"Scenario" %in% groupNames){
+    simGroup$Scenario <- NA
+  }
   if(!"Site" %in% groupNames){
     simGroup$Site <- NA
   }
@@ -23,32 +26,43 @@ plotResultsSpeciesRank <- function(x, highlight = c("ResultType", "Site", "Simul
   dataPlot$Site <- NULL
   # Merge
   dataPlot <- merge(x = dataPlot, y = simGroup, by = "Simulation", all.x = TRUE)
-  dataPlot <- dataPlot[, c("ResultType", "Simulation", "Site", "Species", "Abundance", "Rank")]
+  dataPlot <- dataPlot[, c("ResultType", "Scenario", "Simulation", "Site", "Species", "Abundance", "Rank")]
   # "ResultType", "Simulation", "Site"
   if(showReference && !is.null(x$reference)){
     resRef <- extractResults(x, type = "refComposition", dbFormat = TRUE)
     resRef$Rank <- stats::ave(-resRef$Abundance, resRef$Site, FUN = rank)
     resRef$ResultType <- "Reference"
+    resRef$Scenario <- NA
     resRef$Simulation <- NA
-    resRef <- resRef[, c("ResultType", "Simulation", "Site", "Species", "Abundance", "Rank")]
+    resRef <- resRef[, c("ResultType", "Scenario", "Simulation", "Site", "Species", "Abundance", "Rank")]
     dataPlot <- rbind.data.frame(dataPlot, resRef)
   }
   if(showSupplementary && !is.null(x$supplementary)){
     resSup <- extractResults(x, type = "supComposition", dbFormat = TRUE)
     resSup$Rank <- stats::ave(-resSup$Abundance, resSup$Site, FUN = rank)
     resSup$ResultType <- "Supplementary"
+    resSup$Scenario <- NA
     resSup$Simulation <- NA
-    resSup <- resSup[, c("ResultType", "Simulation", "Site", "Species", "Abundance", "Rank")]
+    resSup <- resSup[, c("ResultType", "Scenario", "Simulation", "Site", "Species", "Abundance", "Rank")]
     dataPlot <- rbind.data.frame(dataPlot, resSup)
   }
   # Define unique names for drawing lines
-  dataPlot$lineGroup <- paste0(dataPlot$ResultType, dataPlot$Simulation, dataPlot$Site)
+  dataPlot$lineGroup <- paste0(dataPlot$ResultType, dataPlot$Scenario, dataPlot$Simulation, dataPlot$Site)
   if(highlight == "ResultType"){
     # pal <- c("#1d4b61", "#BD0026", "#C37614")
     pal <- paletteRestauraR()[c("DarkBlue", "Magenta", "Orange")]
     names(pal) <- c("Simulation", "Reference", "Supplementary")
     # Reorder levels
     dataPlot$ResultType <- factor(dataPlot$ResultType, levels = c("Simulation", "Reference", "Supplementary"))
+  }
+  if(highlight == "Scenario"){
+    sceNames <- unique(dataPlot$Scenario)
+    sceNames <- sceNames[!is.na(sceNames)]
+    blues <- if(length(sceNames) == 0) character(0) else if (length(sceNames) == 1) paletteRestauraR()[["DarkBlue"]] else scales::pal_hue(h = c(195, 217), c = 100, l = 10)(length(sceNames))
+    pal <- c(paletteRestauraR()[c("Magenta", "Orange")], blues)
+    names(pal) <- c("Reference", "Supplementary", sceNames)
+    dataPlot$Scenario <- ifelse(is.na(dataPlot$Scenario), dataPlot$ResultType, dataPlot$Scenario)
+    dataPlot$Scenario <- factor(dataPlot$Scenario, levels = c(sceNames, "Reference", "Supplementary"))
   }
   if(highlight == "Site"){
     simNames <- unique(dataPlot$Site[dataPlot$ResultType == "Simulation"])

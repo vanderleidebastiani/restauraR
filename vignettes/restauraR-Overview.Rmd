@@ -160,12 +160,13 @@ High values of the alpha multifunctionality index can be a preferred criterion f
 
 ## Visualization
 
-The results visualisation functions are useful for to checking parameters in reference sites, analysing the distribution of functional parameters in simulated communities and showing final solutions of selected species composition.
+The results visualisation functions are auxiliary to checking parameters in reference sites, analysing the distribution of functional parameters in simulated communities and showing final solutions of selected species composition. 
+ 
+The function `viewResults` allows the visualisation of basic results, including histograms and ridge plots for parameter distributions, scatter plots for trade-off analyses, parallel coordinates and forest plots for multi-parameter visualisation, rank-abundance plots, convex hulls to visualise the functional trait space,  before-and-after restoration target plots, and UpSet plots for multifunctionality results.
 
-The function `viewResults` allows the visualisation of basic results using histograms for parameter distributions, scatter plots to show the trade-offs between different parameters, restoration costs, species richness and any calculated functional parameter. This visualisation includes all simulated communities and can include the reference sites, which are highlighted as distinct points in scatter plots or as rug lines along the axes in histograms.
+Reference and supplementary sites can be highlighted as distinct points in the scatter plots or as rug lines along the x-axis in the other plots.
 
-The function `viewMultifunctionality` allows visualisation of multifunctionality sets, creating a graphical representation of the number of sites where each function has been restored, and the number of sites where combinations of functions were restored.
-
+The function `explorePlot` allows exploring the plots interactively.
 
 ## Merge functions
 
@@ -577,8 +578,9 @@ The `viewResults` function returns a `ggplot` object, so additional functions fr
 ```{r}
 # Histogram of calculated parameter
 # Note that parameter values in the reference sites are shown as rug lines along the axis
-viewResults(allScenarios, 
-            xvar = "richness",
+viewResults(allScenarios,
+            type = "Histogram",
+            parameters = "richness",
             showReference = TRUE) + # Include reference sites
   ggplot2::labs(x = "Species richness") + # Customised labels
   ggplot2::labs(title = "All simulations") # Customised title
@@ -588,8 +590,8 @@ viewResults(allScenarios,
 ```{r}
 # Scatter plot of all simulations
 viewResults(allScenarios, 
-            xvar = "richness", 
-            yvar = "Cost",
+            type = "ScatterPlot", 
+            parameters = c("richness", "Cost"), 
             showReference = TRUE) +
   ggplot2::labs(x = "Species richness", y = "Cost (USD/ha)") +
   ggplot2::labs(title = "All simulations")
@@ -598,8 +600,8 @@ viewResults(allScenarios,
 ```{r}
 # Scatter plot of selected simulations
 viewResults(resSelectSimMerged, 
-            xvar = "richness", 
-            yvar = "Cost",
+            type = "ScatterPlot", 
+            parameters = c("richness", "Cost"), 
             showReference = TRUE) +
   ggplot2::labs(x = "Species richness", y = "Cost (USD/ha)") +
   ggplot2::labs(title = "Selected simulations")
@@ -608,8 +610,9 @@ viewResults(resSelectSimMerged,
 ```{r}
 # Multisite results
 viewResults(scenarioMultisite, 
-             xvar = "betaDiversity", 
-             showMultisite = TRUE) + # Plot results from the multisite analysis
+            type = "Histogram", 
+            parameters = "betaDiversity", 
+            showMultisite = TRUE) + # Plot results from the multisite analysis
    ggplot2::labs(x = "Beta diversity", y = "Count") +
    ggplot2::labs(title = "Multisite results")
 ```
@@ -618,12 +621,16 @@ Multifunctionality results can be plotted for all simulations or selected simula
 
 ```{r}
 # View multifunctionality results
-viewMultifunctionality(allScenarios)
+viewResults(allScenarios, 
+            type = "UpsetPlot", 
+            showReference = FALSE)
 ```
 
 ```{r}
 # View multifunctionality results
-viewMultifunctionality(resSelectSimMerged)
+viewResults(resSelectSimMerged, 
+            type = "UpsetPlot", 
+            showReference = FALSE)
 ```
 
 ## Extract results

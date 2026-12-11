@@ -343,20 +343,23 @@ summary(resultsSim)
 
 ```{r}
 # Note that parameter values in the reference sites are shown as rug lines along the axis
-viewResults(resultsSim, 
-            xvar = "simpson", 
-            showReference = TRUE)
-viewResults(resultsSim, 
-            xvar = "CWM_Zoochory", 
-            showReference = TRUE)
-viewResults(resultsSim, 
-            xvar = "CWM_WoodDensity", 
-            showReference = TRUE)
+viewResults(resultsSim,
+             type = "Histogram",
+             parameters = "simpson",
+             showReference = TRUE)
+viewResults(resultsSim,
+             type = "Histogram",
+             parameters = "CWM_Zoochory",
+             showReference = TRUE)
+viewResults(resultsSim,
+             type = "Histogram",
+             parameters = "CWM_WoodDensity",
+             showReference = TRUE)
 # Scatter plots
 viewResults(resultsSim, 
-            xvar = "CWM_WoodDensity", 
-            yvar = "rao", 
-            showReference = TRUE)
+             type = "ScatterPlot",
+             parameters = c("CWM_WoodDensity", "rao"), 
+             showReference = TRUE)
 ```
 
 

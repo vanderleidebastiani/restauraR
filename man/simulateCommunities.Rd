@@ -120,7 +120,7 @@ The basic workflow includes:
   \item Compute and standardise parameters in each simulated community (\code{computeParameters}, \code{standardiseParameters});
   \item Calculate multiple restoration targets (\code{computeMultifunctionality});
   \item Selections of simulated communities (\code{selectCommunities});
-  \item Views, extract and save the results (\code{viewResults}, \code{viewMultifunctionality}, \code{extractResults}).
+  \item Views, extract and save the results (\code{viewResults}, \code{explorePlot}, \code{extractResults}).
 }
 
 Note that (\code{simulateCommunities}) returns communities without calculated functional parameters. Use (\code{computeParameters}) to calculate CWM, Rao's, etc., before selection.
@@ -191,12 +191,12 @@ High values of the alpha multifunctionality index can be a preferred criterion f
 
 The results visualisation functions are auxiliary to checking parameters in reference sites, analysing the distribution of functional parameters in simulated communities and showing final solutions of selected species composition. 
 
-The function \code{viewResults} allows the visualisation of basic results using histograms for parameter distributions, scatter plots to show the trade-offs between several parameters, restoration costs, species richness and any calculated functional parameter. This visualisation includes all simulated communities and also allows the inclusion of observed relations in reference sites. 
+The function \code{viewResults} allows the visualisation of basic results, including histograms and ridge plots for parameter distributions, scatter plots for trade-off analyses, parallel coordinates and forest plots for multi-parameter visualisation, rank-abundance plots, convex hulls to visualise the functional trait space,  before-and-after restoration target plots, and UpSet plots for multifunctionality results.
 
-Reference sites are highlighted as distinct points in scatter plots or as rug lines along the axes in histograms.
+Reference and supplementary sites can be highlighted as distinct points in the scatter plots or as rug lines along the x-axis in the other plots.
 
-The function \code{viewMultifunctionality} allows visualisation of multifunctionality sets, creating a graphical representation of the number of sites where each function has been restored, and the number of sites where combinations of functions were restored.
-
+The function \code{explorePlot} allows exploring the plots interactively.
+ 
 \strong{Merge functions}
 
 The restauraR package includes functions to merge result sets from different operations. 

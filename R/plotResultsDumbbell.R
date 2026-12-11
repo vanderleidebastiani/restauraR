@@ -1,5 +1,5 @@
-#' @rdname viewResults2
-#' @include viewResults2.R
+#' @rdname viewResults
+#' @include viewResults.R
 #' @encoding UTF-8
 #' @keywords MainFunction
 #' @export
@@ -35,8 +35,8 @@ plotResultsDumbbell <- function(x, parameters, showReference = TRUE){
   resu <- data.table::data.table(resu)
   supp <- data.table::data.table(supp)
   # Reshape data
-  supp <- data.table::melt(supp, id.vars = 1:3, measure.vars = parameters, value.name = "value0")
-  resu <- data.table::melt(resu, id.vars = 1:3, measure.vars = parameters, value.name = "value1")
+  supp <- data.table::melt(supp, id.vars = 1:4, measure.vars = parameters, value.name = "value0")
+  resu <- data.table::melt(resu, id.vars = 1:4, measure.vars = parameters, value.name = "value1")
   dataPlot <- resu[supp, on = c("Site", "variable")]
   dataPlot <- as.data.frame(dataPlot)
   # Re-extract parameters data
