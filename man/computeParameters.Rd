@@ -27,7 +27,13 @@ computeParameters(
 
 computeMultifunctionality(x, tests)
 
-standardiseParameters(x, parameters = NULL, method = c("max", "standardise"))
+standardiseParameters(
+  x,
+  parameters = NULL,
+  method = c("max", "standardise", "threshold"),
+  createNew = FALSE,
+  logicTest = NULL
+)
 }
 \arguments{
 \item{x}{A object of class "simRest" or "simRestSelect" to perform communities parameters.}
@@ -62,7 +68,11 @@ standardiseParameters(x, parameters = NULL, method = c("max", "standardise"))
 
 \item{parameters}{Character vector of parameters names to standardised.}
 
-\item{method}{Standardisation method, "max" or "standardise".}
+\item{method}{Standardisation method, "max", "standardise" or "threshold".}
+
+\item{createNew}{Logical indicating whether standardised parameters are saved in new columns (default createNew = FALSE).}
+
+\item{logicTest}{Character vector of logical tests used to extract the mean value of the threshold method. See details. (default logic Test = NULL).}
 }
 \value{
 A list (class "simRest" or "simRestSelect") with the elements:
@@ -96,7 +106,7 @@ Calculate basic parameters in each simulated community: richness, count species 
 
 \strong{standardiseParameters}
 
-Standardises the calculated parameters. Two methods are available: "max", which divides the values by the maximum, and "standardise", which scales the calculated parameters to zero mean and unit variance.
+Standardises the calculated parameters. Three methods are available: "max", which divides the values by the marginal maximum, "standardise", which scales the calculated parameters to zero mean and unit variance and "threshold", which scales the parameters using as the mean the threshold value.
 
 \strong{computeMultifunctionality}
 

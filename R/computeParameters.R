@@ -13,7 +13,7 @@
 #' 
 #' \strong{standardiseParameters}
 #' 
-#' Standardises the calculated parameters. Two methods are available: "max", which divides the values by the maximum, and "standardise", which scales the calculated parameters to zero mean and unit variance.
+#' Standardises the calculated parameters. Three methods are available: "max", which divides the values by the marginal maximum, "standardise", which scales the calculated parameters to zero mean and unit variance and "threshold", which scales the parameters using as the mean the threshold value.
 #' 
 #' \strong{computeMultifunctionality}
 #' 
@@ -39,7 +39,9 @@
 #' @param supplementary Matrix with species composition in the supplementary sites. NAs not accepted. (default supplementary = NULL).
 #' @param tests Character vector of logical tests for multifunctionality assessment. 
 #' @param parameters Character vector of parameters names to standardised.
-#' @param method Standardisation method, "max" or "standardise". 
+#' @param method Standardisation method, "max", "standardise" or "threshold". 
+#' @param createNew Logical indicating whether standardised parameters are saved in new columns (default createNew = FALSE).
+#' @param logicTest Character vector of logical tests used to extract the mean value of the threshold method. See details. (default logic Test = NULL).
 #' @returns A list (class "simRest" or "simRestSelect") with the elements:
 #' \item{call}{The arguments used.}
 #' \item{simulation$composition}{A matrix with species composition for simulated communities.}

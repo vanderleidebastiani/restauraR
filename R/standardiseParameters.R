@@ -3,13 +3,13 @@
 #' @encoding UTF-8
 #' @keywords MainFunction
 #' @export
-standardiseParameters <- function(x, parameters = NULL, method = c("max", "standardise")){
+standardiseParameters <- function(x, parameters = NULL, method = c("max", "standardise", "threshold"), createNew = FALSE, logicTest = NULL){
   # Check object class
   if(!c(inherits(x, "simRest") || inherits(x, "simRestSelect"))){
     stop("The x argument must be of class simRest or simRestSelect")
   }
   # Check method
-  stMETHOD <- c("max", "standardise")
+  stMETHOD <- c("max", "standardise", "threshold")
   stmethod <- pmatch(method, stMETHOD)
   if (length(stmethod) > 1) {
     stop("Only one method can be specified")
@@ -54,9 +54,23 @@ standardiseParameters <- function(x, parameters = NULL, method = c("max", "stand
     }
     if(stmethod == 1){
       xPar <- sweep(xPar, MARGIN = 2, STATS = apply(xPar, MARGIN = 2, max, na.rm = TRUE), FUN = "/")
+      if(createNew){
+        parameters <- paste0(parameters, "_norm_mmax")
+      }
     }
     if(stmethod == 2){
       xPar <- scale(xPar, center = TRUE, scale = TRUE)
+      if(createNew){
+        parameters <- paste0(parameters, "_z_std")
+      }
+    }
+    if(stmethod == 3){
+      valuesTests <- extractValuesLogicTest(parameters, logicTest = logicTest, allowMultiple = FALSE)
+      xPar <- scale(xPar, center = unlist(valuesTests), scale = TRUE)
+      # Modify parameters names
+      if(createNew){
+        parameters <- paste0(parameters, "_z_thr")
+      }
     }
     # Results organization
     if(!is.null(x$reference$results) || !is.null(x$supplementary$results)){
