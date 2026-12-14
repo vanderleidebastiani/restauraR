@@ -58,7 +58,6 @@ Collate:
     'createReport.R'
     'viewResults.R'
     'explorePlot.R'
-    'extractNamesLogicTest.R'
     'extractParameters.R'
     'extractResults.R'
     'extractValuesLogicTest.R'

@@ -33,17 +33,15 @@ plotResultsScatter <- function(x, parameters, showReference = TRUE, showSuppleme
       exprs <- lapply(completeString, function(x) parse(text = x, keep.source = FALSE))
       testsEval <- sapply(exprs, function(x) eval(x, envir = list(xPar = resResults)))
       selTemp <- apply(testsEval, 1, all)
-      
       varNames <- colnames(resResults)
       if(!inherits(parameters, "character") || !all(parameters %in% varNames)){
-        stop("The xvar and yvar arguments must be a character vector specifying column names from the results")
+        stop("The parameters arguments must be a character vector specifying column names from the results")
       }
       # Check parameters
       if (length(parameters) != 2) {
         stop("The argument parameters must be length of 2")
       }
-      varNamesTestsEval <- extractNamesLogicTest(parameters[1], parameters[2], completeString)
-      valuesTestsEval <- extractValuesLogicTest(completeString)
+      valuesTestsEval <- extractValuesLogicTest(parameters, testsFilter, allowMultiple = TRUE)
       if(showAvailability && !is.null(resResults$unavailable)){
         # Set names in the palette
         names(pal) <- c("Simulation selected - unavailable", "Simulation selected - available", "Simulation not selected - unavailable", "Simulation not selected - available", "Reference", "Supplementary")
@@ -99,17 +97,14 @@ plotResultsScatter <- function(x, parameters, showReference = TRUE, showSuppleme
   # Get reference results
   # ref <- x$reference$results 
   # Check names
-  # parameters <- c(xvar, yvar)
   varNames <- colnames(resResults)
   if(!inherits(parameters, "character") || !all(parameters %in% varNames)){
-    stop("The xvar and yvar arguments must be a character vector specifying column names from the results")
+    stop("The parameters arguments must be a character vector specifying column names from the results")
   }
   # Check parameters
   if (length(parameters) != 2) {
     stop("The argument parameters must be lenght of 2")
   }
-  xvar <- parameters[1]
-  yvar <- parameters[2]
   # Force hide reference if column names not found in reference results
   if(showReference){
     ref <- x$reference$results
@@ -137,7 +132,7 @@ plotResultsScatter <- function(x, parameters, showReference = TRUE, showSuppleme
   }
   if(!showMultisite){
     p <- ggplot2::ggplot() +
-      ggplot2::aes(x = .data[[xvar]], y = .data[[yvar]], col = .data[["Legend"]]) +
+      ggplot2::aes(x = .data[[parameters[1]]], y = .data[[parameters[2]]], col = .data[["Legend"]]) +
       suppressWarnings(ggplot2::geom_point(data = resResults, size = 1.6, mapping = ggplot2::aes(customdata = .data[["Simulation"]]))) +
       themeRestauraR(baseSize = 15)
     if(showReference || showSupplementary){
@@ -155,13 +150,13 @@ plotResultsScatter <- function(x, parameters, showReference = TRUE, showSuppleme
       ggplot2::labs(colour = "Legend")
     if(!is.null(testsFilter) && inherits(x, "simRest")){
       p <- p +
-        ggplot2::geom_vline(xintercept =  valuesTestsEval[[which(varNamesTestsEval %in% xvar)]]) +
-        ggplot2::geom_hline(yintercept =  valuesTestsEval[[which(varNamesTestsEval %in% yvar)]])
+        ggplot2::geom_vline(xintercept =  valuesTestsEval[[parameters[1]]]) +
+        ggplot2::geom_hline(yintercept =  valuesTestsEval[[parameters[2]]])
     }
   } else{
     # Else multisite results
     p <- ggplot2::ggplot() +
-      ggplot2::aes(x = .data[[xvar]], y = .data[[yvar]]) +
+      ggplot2::aes(x = .data[[parameters[1]]], y = .data[[parameters[2]]]) +
       suppressWarnings(ggplot2::geom_point(data = resResults, size = 1.6, col = pal, mapping = ggplot2::aes(customdata = .data[["Combination"]]))) +
       themeRestauraR(baseSize = 15)
   }
