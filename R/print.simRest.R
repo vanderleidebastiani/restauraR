@@ -33,7 +33,7 @@ print.simRest <- function(x, ...) {
   }
   cat("Available results:\n")
   # Avoid collecting the names of the following objects
-  if(!is.null(x$simulation$group)) x$simulation$group <- as.matrix(x$simulation$group)
+  if(!is.null(x$simulation$info)) x$simulation$info <- as.matrix(x$simulation$info)
   if(!is.null(x$simulation$results)) x$simulation$results <- as.matrix(x$simulation$results)
   if(!is.null(x$simulation$multifunctionality)) x$simulation$multifunctionality <- as.matrix(x$simulation$multifunctionality)
   if(!is.null(x$simulation$multisite$results)) x$simulation$multisite$results <- as.matrix(x$simulation$multisite$results)

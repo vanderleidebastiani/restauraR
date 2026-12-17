@@ -1,4 +1,4 @@
-#' @title Internal function to extract names and values of a vector of logic tests
+#' @title Internal function to extract names and values of a vector of logical tests
 #' @encoding UTF-8
 #' @param parameters Character vector specifying the variable name for the x-axis.
 #' @param logicTest Character vector of logical tests for selection.
@@ -12,15 +12,15 @@ extractValuesLogicTest <- function(parameters, logicTest, allowMultiple = FALSE)
     stop("The logicTest argument must be character without NA or empty strings")
   }
   if(!is.character(parameters) || any(is.na(parameters)) || any(nchar(parameters)==0)){
-    stop("The parameters must be argument must be character without NA or empty strings")
+    stop("The parameters argument must be character without NA or empty strings")
   }
   if(allowMultiple){
     if(any(grepl("&&|\\|\\|", logicTest))){
-      stop("Logical tests can not contain double logical operators, such as double vertical bar or double ampersand")
+      stop("Logical tests must not contain double logical operators, such as double vertical bar or double ampersand")
     }  
   } else{
     if(any(grepl("&&|\\|\\||\\||&", logicTest))){
-      stop("Logical tests can not contain multiple tests such as single or double vertical bar and ampersands")
+      stop("Logical tests must not contain multiple tests such as single or double vertical bar and ampersands")
     }
   }
   # Pattern into three groups
@@ -29,7 +29,7 @@ extractValuesLogicTest <- function(parameters, logicTest, allowMultiple = FALSE)
   # \\2 to access the group 2
   resStringOperator <- lapply(resString, function(x) sub(fullPattern, "\\2", x))
   if(any(sapply(resStringOperator, function(x) length(x)==0))){
-    stop("Logical tests not contain any logical operator")
+    stop("Logical tests do not contain any logical operator")
   }
   # \\3 to access the group 3
   resStringValue <- lapply(resString, function(x) as.numeric(sub(fullPattern, "\\3", x)))
@@ -37,7 +37,7 @@ extractValuesLogicTest <- function(parameters, logicTest, allowMultiple = FALSE)
   resStringName <- lapply(resString, function(x) sub(fullPattern, "\\1", x))
   resStringName <- lapply(resStringName, unique)
   if(any(sapply(resStringName, length)>1)){
-    stop("A single logicalTest must contain only one variable")
+    stop("A single logicTest must contain only one variable")
   }
   stringPosition <- match(parameters, resStringName)
   if(any(is.na(stringPosition))){

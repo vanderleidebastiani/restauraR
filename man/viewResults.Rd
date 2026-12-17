@@ -37,7 +37,7 @@ viewResults(
   nIntersections = NULL
 )
 
-explorePlot(p, selectable = FALSE, maxChar = 10, ...)
+explorePlot(x, selectable = FALSE, maxChar = 10, ...)
 
 plotResultsConvexHull(
   x,
@@ -107,7 +107,7 @@ plotResultsUpset(
 )
 }
 \arguments{
-\item{x}{An object of class "simRest" or "simRestSelect" to visualise results.}
+\item{x}{An object of class "simRest" or "simRestSelect" to visualise results or an object of class "ggplot" to explore in interactive plot.}
 
 \item{type}{Plot type. One of "Histogram", "ScatterPlot", "RidgesPlot", "ParallelCoordinate", "ForestPlot", "SpeciesRank", "DumbbellPlot", "ConvexHull" or "UpsetPlot". See details.}
 
@@ -134,8 +134,6 @@ plotResultsUpset(
 \item{orderBy}{Method to order bars in the UpSet plot, "degree" or "frequency" (Default orderBy = "degree").}
 
 \item{nIntersections}{Maximum number of intersections that are shown in the UpSet plot (default nIntersections = NULL).}
-
-\item{p}{Object of class "ggplot" to explore in interactive plot.}
 
 \item{selectable}{Logical indicating whether the selection of simulations based on clicks is enabled. Only for "ScatterPlot", "ParallelCoordinate" and "ForestPlot" (only if showPoints is TRUE) types (default selectable = FALSE).}
 
@@ -211,7 +209,7 @@ of \code{simulateCommunities} and via the supplementary argument of \code{comput
 \strong{"ConvexHull"}
 
 Draws species traits in a two-dimensional space and draws convex hulls enclosing the species present at the simulated, reference and 
-supplementary sites. The hull area provides a visual proxy for the functional space occupied by each community occupies. The traits data frame must be supplied. Exactly two trait 
+supplementary sites. The hull area provides a visual proxy for the functional space occupied by each community. The traits data frame must be supplied. Exactly two trait 
 names, one for each axis, must be supplied in the parameters argument.
 
 \strong{"UpsetPlot"}
@@ -229,13 +227,13 @@ scenario <- simulateCommunities(traits = cerrado$traits,
                                 restComp = cerrado$restoration,
                                 maxDiver = c("SLA", "Height", "Seed"),
                                 constCWM = "BT",
-                                rich = c(10, 15),
-                                it = 100)
+                                richness = c(10, 15),
+                                iterations = 100)
 scenario
 # Compute functional parameters
 scenario <- computeParameters(x = scenario,
                               traits = cerrado$traits,
-                              ava = "Available",
+                              sppAvailable = "Available",
                               cwm = "BT",
                               rao = c("SLA", "Height", "Seed"),
                               reference = cerrado$reference,
@@ -243,7 +241,7 @@ scenario <- computeParameters(x = scenario,
 scenario
 # Compute multifunctionality
 scenario <- computeMultifunctionality(scenario,
-                                      tests = c("CWM_BT > 9",
+                                      logicTest = c("CWM_BT > 9",
                                                 "rao > 0.2"))
 scenario
 # Select communities - Priority selection - Multiple selection

@@ -2,8 +2,8 @@
 #' @description Select simulated communities using filter-based, priority-based, or multi-site selection methods to identify optimal restoration solutions.
 #' @encoding UTF-8
 #' @importFrom data.table rbindlist
-#' @aliases mergeSelection print.simRestSelect
-#' @param x A object of class "simRest" or "simRestSelect" to perform communities selection (or additional selection). Or an object of class "simRestSelect" to print.
+#' @aliases mergeSelections print.simRestSelect
+#' @param x An object of class "simRest" or "simRestSelect" to perform communities selection (or additional selection). Or an object of class "simRestSelect" to print.
 #' @param testsFilter Character vector of logical tests for filter selection. Communities must satisfy all specified conditions to be selected.
 #' @param testsPriority Character vector of logical tests for hierarchical priority selection. Tests are evaluated in order until at least one community is selected.
 #' @param siteGroup Character vector specifying a parameter name to define site groups for priority selection. This is only used for the priority selection.
@@ -14,9 +14,9 @@
 #' @returns A list (class "simRestSelect") with the elements:
 #' \item{call}{The arguments used.}
 #' \item{selection$composition}{A matrix with species composition for selected communities.}
-#' \item{selection$group}{A data frame with complementary information for selected sites.}
-#' \item{selection$baseline}{A matrix with with baseline species composition for simulated communities (contains all zeros when restComp is not provided.)}
-#' \item{selection$remove}{A matrix with with species removed for simulated communities (contains all zeros when restComp is not provided.)}
+#' \item{selection$info}{A data frame with complementary information for selected sites.}
+#' \item{selection$baseline}{A matrix with baseline species composition for simulated communities (contains all zeros when restComp is not provided.)}
+#' \item{selection$removal}{A matrix with species removed for simulated communities (contains all zeros when restComp is not provided.)}
 #' \item{selection$results}{A data frame with calculated parameters in each selected community.}
 #' \item{selection$multifunctionality}{A data frame with binary multifunctionality tests.}
 #' \item{selection$thresholds}{A vector with the count of selected communities at each threshold. When simulations are merged, it is not shown.}
@@ -44,20 +44,20 @@
 #' head(cerrado$traits)
 #' # Simulation
 #' scenario <- simulateCommunities(traits = cerrado$traits,
-#'                                 ava = "Available",
+#'                                 sppAvailable = "Available",
 #'                                 maxDiver = c("SLA", "Height", "Seed"),
 #'                                 constCWM = "BT",
-#'                                 rich = c(10, 15),
-#'                                 it = 100)
+#'                                 richness = c(10, 15),
+#'                                 iterations = 100)
 #' scenario
 #' # Compute functional parameters
 #' scenario <- computeParameters(x = scenario,
 #'                               traits = cerrado$traits,
-#'                               ava = "Available",
+#'                               sppAvailable = "Available",
 #'                               cwm = "BT",
 #'                               rao = c("SLA", "Height", "Seed"),
 #'                               cost = "Cost",
-#'                               dens = "Density",
+#'                               plantingDensity = "Density",
 #'                               reference = cerrado$reference)
 #' scenario
 #' # Select communities - Filter selection
@@ -81,10 +81,10 @@ selectCommunities <- function(x, testsFilter = NULL, testsPriority = NULL, siteG
   if(inherits(x, "simRest")){
     xPar <- x$simulation$results
     xComp <- x$simulation$composition
-    xGroup <- x$simulation$group
+    xInfo <- x$simulation$info
     xMulti <- x$simulation$multifunctionality
     xBase <- x$simulation$baseline
-    xRemove <- x$simulation$remove
+    xRemoval <- x$simulation$removal
     # Multisite
     xParMultisite <- NULL
     xCombMultisite <- NULL
@@ -93,10 +93,10 @@ selectCommunities <- function(x, testsFilter = NULL, testsPriority = NULL, siteG
   } else{
     xPar <- x$selection$results
     xComp <- x$selection$composition
-    xGroup <- x$selection$group
+    xInfo <- x$selection$info
     xMulti <- x$selection$multifunctionality
     xBase <- x$selection$baseline
-    xRemove <- x$selection$remove
+    xRemoval <- x$selection$removal
     # Multi-site
     xParMultisite <- x$selection$multisite$results
     xCombMultisite <- x$selection$multisite$combinations
@@ -119,9 +119,9 @@ selectCommunities <- function(x, testsFilter = NULL, testsPriority = NULL, siteG
     # Select 
     selPar <- xPar[pos, , drop = FALSE] 
     selCom <- xComp[pos, , drop = FALSE]
-    selGroup <- xGroup[pos, , drop = FALSE]
+    selInfo <- xInfo[pos, , drop = FALSE]
     selBase <- xBase[pos, , drop = FALSE]
-    selRemove <- xRemove[pos, , drop = FALSE]
+    selRemoval <- xRemoval[pos, , drop = FALSE]
     # Multifunctionality
     if(!is.null(xMulti)){
       selMulti <- xMulti[pos, , drop = FALSE]
@@ -130,9 +130,9 @@ selectCommunities <- function(x, testsFilter = NULL, testsPriority = NULL, siteG
     # Select all
     selPar <- xPar
     selCom <- xComp
-    selGroup <- xGroup
+    selInfo <- xInfo
     selBase <- xBase
-    selRemove <- xRemove
+    selRemoval <- xRemoval
     # Multifunctionality
     if(!is.null(xMulti)){
       selMulti <- xMulti
@@ -231,9 +231,9 @@ selectCommunities <- function(x, testsFilter = NULL, testsPriority = NULL, siteG
     # Priority selection
     selPar <- selPar[selectedPos, , drop = FALSE] 
     selCom <- selCom[selectedPos, , drop = FALSE]
-    selGroup <- selGroup[selectedPos, , drop = FALSE]
+    selInfo <- selInfo[selectedPos, , drop = FALSE]
     selBase <- selBase[selectedPos, , drop = FALSE]
-    selRemove <- selRemove[selectedPos, , drop = FALSE]
+    selRemoval <- selRemoval[selectedPos, , drop = FALSE]
     # Multifunctionality
     if(!is.null(xMulti)){
       selMulti <- selMulti[selectedPos, , drop = FALSE]
@@ -312,9 +312,9 @@ selectCommunities <- function(x, testsFilter = NULL, testsPriority = NULL, siteG
     # Multisite selection
     selPar <- selPar[selCombsMultisite, , drop = FALSE] 
     selCom <- selCom[selCombsMultisite, , drop = FALSE]
-    selGroup <- selGroup[selCombsMultisite, , drop = FALSE]
+    selInfo <- selInfo[selCombsMultisite, , drop = FALSE]
     selBase <- selBase[selCombsMultisite, , drop = FALSE]
-    selRemove <- selRemove[selCombsMultisite, , drop = FALSE]
+    selRemoval <- selRemoval[selCombsMultisite, , drop = FALSE]
     # Multifunctionality
     if(!is.null(xMulti)){
       selMulti <- selMulti[selCombsMultisite, , drop = FALSE]
@@ -324,9 +324,9 @@ selectCommunities <- function(x, testsFilter = NULL, testsPriority = NULL, siteG
   nSel <- c(all = nrow(selCom))
   # Set results
   RES$selection$composition <- selCom
-  RES$selection$group <- selGroup
+  RES$selection$info <- selInfo
   RES$selection$baseline <- selBase
-  RES$selection$remove <- selRemove
+  RES$selection$removal <- selRemoval
   RES$selection$results <- selPar
   # Multifunctionality
   if(!is.null(xMulti)){

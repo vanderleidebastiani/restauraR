@@ -15,7 +15,7 @@ plotResultsHistogram <- function(x, parameters, showReference = TRUE, showSupple
       tableResults <- x$selection$results
     }
     if(is.null(tableResults)){
-      stop("The x argument must contain the parameters calculated")
+      stop("The x argument must contain calculated parameters")
     }
   } else{
     if(inherits(x, "simRest")){
@@ -50,9 +50,9 @@ plotResultsHistogram <- function(x, parameters, showReference = TRUE, showSupple
     }  
   }
   if(showSupplementary){
-    suple <- x$supplementary$results
-    varNamesSuple <- colnames(suple)
-    if(!all(parameters %in% varNamesSuple)){
+    supple <- x$supplementary$results
+    varNamesSupple <- colnames(supple)
+    if(!all(parameters %in% varNamesSupple)){
       # Force hide reference 
       showSupplementary <- FALSE
     }  
@@ -90,7 +90,7 @@ plotResultsHistogram <- function(x, parameters, showReference = TRUE, showSupple
     } 
     if(showSupplementary){
       p <- p + 
-        ggplot2::geom_rug(data = suple, mapping = ggplot2::aes(x = .data[[parameters]], col = "Supplementary"), linewidth = 1.2, inherit.aes = FALSE)
+        ggplot2::geom_rug(data = supple, mapping = ggplot2::aes(x = .data[[parameters]], col = "Supplementary"), linewidth = 1.2, inherit.aes = FALSE)
     }
     p <- p +
       ggplot2::scale_colour_manual(values = pal) +

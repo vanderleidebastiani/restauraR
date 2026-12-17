@@ -24,7 +24,7 @@ plotResultsScatter <- function(x, parameters, showReference = TRUE, showSuppleme
       pal <- paletteRestauraR()[c("LightBlue", "DarkBlue", "Magenta", "Orange")]
     }
     if(is.null(resResults)){
-      stop("The x argument must contain the parameters calculated")
+      stop("The x argument must contain calculated parameters")
     }
     if(!is.null(testsFilter) && inherits(x, "simRest")){
       # Adjust string to test
@@ -35,11 +35,11 @@ plotResultsScatter <- function(x, parameters, showReference = TRUE, showSuppleme
       selTemp <- apply(testsEval, 1, all)
       varNames <- colnames(resResults)
       if(!inherits(parameters, "character") || !all(parameters %in% varNames)){
-        stop("The parameters arguments must be a character vector specifying column names from the results")
+        stop("The parameters argument must be a character vector specifying column names from the results")
       }
       # Check parameters
       if (length(parameters) != 2) {
-        stop("The argument parameters must be length of 2")
+        stop("The argument parameters must be of length 2")
       }
       valuesTestsEval <- extractValuesLogicTest(parameters, testsFilter, allowMultiple = TRUE)
       if(showAvailability && !is.null(resResults$unavailable)){
@@ -99,11 +99,11 @@ plotResultsScatter <- function(x, parameters, showReference = TRUE, showSuppleme
   # Check names
   varNames <- colnames(resResults)
   if(!inherits(parameters, "character") || !all(parameters %in% varNames)){
-    stop("The parameters arguments must be a character vector specifying column names from the results")
+    stop("The parameters argument must be a character vector specifying column names from the results")
   }
   # Check parameters
   if (length(parameters) != 2) {
-    stop("The argument parameters must be lenght of 2")
+    stop("The argument parameters must be of length 2")
   }
   # Force hide reference if column names not found in reference results
   if(showReference){
@@ -115,9 +115,9 @@ plotResultsScatter <- function(x, parameters, showReference = TRUE, showSuppleme
     }
   }
   if(showSupplementary){
-    suple <- x$supplementary$results
-    varNamesSuple <- colnames(suple)
-    if(!all(parameters %in% varNamesSuple)){
+    supple <- x$supplementary$results
+    varNamesSupple <- colnames(supple)
+    if(!all(parameters %in% varNamesSupple)){
       # Force hide reference 
       showSupplementary <- FALSE
     }  
@@ -126,9 +126,9 @@ plotResultsScatter <- function(x, parameters, showReference = TRUE, showSuppleme
     ref$Legend <- "Reference"
     ref$Legend <- factor(ref$Legend, levels = levels(resResults$Legend))
   }
-  if(showSupplementary && !is.null(suple)){
-    suple$Legend <- "Supplementary"
-    suple$Legend <- factor(suple$Legend, levels = levels(resResults$Legend))
+  if(showSupplementary && !is.null(supple)){
+    supple$Legend <- "Supplementary"
+    supple$Legend <- factor(supple$Legend, levels = levels(resResults$Legend))
   }
   if(!showMultisite){
     p <- ggplot2::ggplot() +
@@ -142,7 +142,7 @@ plotResultsScatter <- function(x, parameters, showReference = TRUE, showSuppleme
       } 
       if(showSupplementary){
         p <- p + 
-          ggplot2::geom_point(data = suple, size = 1.7)
+          ggplot2::geom_point(data = supple, size = 1.7)
       }
     }
     p <- p +

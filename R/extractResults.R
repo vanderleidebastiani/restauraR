@@ -2,13 +2,13 @@
 #' @description Helper function to easily extract specific components from simulation results. Most extraction methods use standard R list indexing. The option "simUnavailableSpecies" (type argument) identifies unavailable species present in selected communities, that is, the species that are necessary to achieve the thresholds but are not available on the market.
 #' @encoding UTF-8
 #' @param x An object of class "simRest" or "simRestSelect" to extract the results.
-#' @param type An option to extract results, partial match to "simComposition", "simGroup", "simBaseline", "simAdditions", "simSubtractions", "simResults", "simMultifunctionality", "simMultisiteResults", "simMultisiteCombinations", "simUnavailableSpecies", "refComposition", "refResults", "refMultifunctionality", "supComposition", "supResults", "supMultifunctionality". See value below.
+#' @param type An option to extract results, partial match to "simComposition", "simInfo", "simBaseline", "simAdditions", "simSubtractions", "simResults", "simMultifunctionality", "simMultisiteResults", "simMultisiteCombinations", "simUnavailableSpecies", "refComposition", "refResults", "refMultifunctionality", "supComposition", "supResults", "supMultifunctionality". See value below.
 #' @param dbFormat Logical argument to specify if return species composition in database format, a data.frame with three columns: "Site", "Species", "Abundance". 
 #' @param traits Data frame or matrix with species traits. Traits as columns and species as rows.
-#' @param ava Character vector specifying the trait name that indicates the availability of species in traits data (binary: 1 = available, 0 = unavailable).
+#' @param sppAvailable Character vector specifying the trait name that indicates the availability of species in traits data (binary: 1 = available, 0 = unavailable).
 #' @returns A data.frame or matrix according to the chosen method:
 #' \item{simComposition}{Matrix with species composition for simulated communities.}
-#' \item{simGroup}{Data frame with complementary information for simulated sites.}
+#' \item{simInfo}{Data frame with complementary information for simulated sites.}
 #' \item{simBaseline}{Matrix with baseline species composition for simulated communities.}
 #' \item{simAdditions}{Matrix with species additions for simulated communities.}
 #' \item{simSubtractions}{Matrix with species subtractions (to remove) for simulated communities.}
@@ -35,13 +35,13 @@
 #' Ecological Applications, 36, e70197. https://doi.org/10.1002/eap.70197
 #' @keywords MainFunction
 #' @export
-extractResults <- function(x, type = "simResults", dbFormat = FALSE, traits = NULL, ava = NULL){
+extractResults <- function(x, type = "simResults", dbFormat = FALSE, traits = NULL, sppAvailable = NULL){
   # Check object class
   if(!c(inherits(x, "simRest") || inherits(x, "simRestSelect"))){
     stop("The x argument must be of class simRest or simRestSelect")
   }
   typeMETHOD <- c("simComposition",
-                  "simGroup", 
+                  "simInfo", 
                   "simBaseline", 
                   "simAdditions",
                   "simSubtractions",
@@ -72,11 +72,11 @@ extractResults <- function(x, type = "simResults", dbFormat = FALSE, traits = NU
              res <- x$selection$composition
            }
          },
-         simGroup = {
+         simInfo = {
            if(inherits(x, "simRest")){
-             res <- x$simulation$group
+             res <- x$simulation$info
            } else{
-             res <- x$selection$group
+             res <- x$selection$info
            }
          },
          simBaseline = {
@@ -120,10 +120,10 @@ extractResults <- function(x, type = "simResults", dbFormat = FALSE, traits = NU
          simSubtractions = {
            if(inherits(x, "simRest")){
              # Extract species to subtractions
-             res <- x$simulation$remove
+             res <- x$simulation$removal
            } else{
              # Extract species to subtractions
-             res <- x$selection$remove
+             res <- x$selection$removal
            }
          },
          simResults = {
@@ -155,8 +155,8 @@ extractResults <- function(x, type = "simResults", dbFormat = FALSE, traits = NU
            }
          },
          simUnavailableSpecies = {
-           if(is.null(traits) || is.null(ava)){
-             stop("The simUnavailableSpecies type requires both traits data and the ava argument")
+           if(is.null(traits) || is.null(sppAvailable)){
+             stop("The simUnavailableSpecies type requires both traits data and the sppAvailable argument")
            }
            if(inherits(x, "simRest")){
              sppSelected <- colSums(x$simulation$composition, na.rm = TRUE) 
@@ -165,10 +165,10 @@ extractResults <- function(x, type = "simResults", dbFormat = FALSE, traits = NU
            }
            sppSelected <- names(sppSelected[sppSelected>0])
            traitsNames <- colnames(traits)
-           if(!inherits(ava, "character") || !all(ava %in% traitsNames) || length(ava)>1){
-             stop("The ava argument must be a character vector specifying a single columm from the traits data frame")
+           if(!inherits(sppAvailable, "character") || !all(sppAvailable %in% traitsNames) || length(sppAvailable)>1){
+             stop("The sppAvailable argument must be a character vector specifying a single column from the traits data frame")
            }
-           unaSpp <- rownames(traits)[!as.logical(traits[,ava])]
+           unaSpp <- rownames(traits)[!as.logical(traits[,sppAvailable])]
            res <- data.frame(UnavailableSpp = intersect(unaSpp, sppSelected))
          },
          refComposition = {

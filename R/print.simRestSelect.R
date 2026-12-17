@@ -33,7 +33,7 @@ print.simRestSelect <- function(x, ...) {
   }
   cat("Available results:\n")
   # Avoid collecting the names of the following objects
-  if(!is.null(x$selection$group)) x$selection$group <- as.matrix(x$selection$group)
+  if(!is.null(x$selection$info)) x$selection$info <- as.matrix(x$selection$info)
   if(!is.null(x$selection$results)) x$selection$results <- as.matrix(x$selection$results)
   if(!is.null(x$selection$multifunctionality)) x$selection$multifunctionality <- as.matrix(x$selection$multifunctionality)
   if(!is.null(x$selection$multisite$results)) x$selection$multisite$results <- as.matrix(x$selection$multisite$results)

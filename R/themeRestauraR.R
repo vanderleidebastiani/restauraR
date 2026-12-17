@@ -1,4 +1,4 @@
-#' @title Internal function. A custom theme to use in ggplot2 objects
+#' @title Internal function to return a custom theme for ggplot2 objects
 #' @encoding UTF-8
 #' @importFrom ggplot2 theme element_text element_line element_blank element_rect
 #' @param baseSize Base font size for text elements (default baseSize = 10).

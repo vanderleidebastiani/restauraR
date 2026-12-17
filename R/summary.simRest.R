@@ -15,19 +15,19 @@ summary.simRest <- function(object, ...) {
   RES$hasSupple <- ifelse(is.null(object$supplementary), FALSE, TRUE)
   # Summary parameters
   if(!is.null(object$simulation$results)) {
-    RES$summaryResults <- resSummary(object$simulation$results, ...)  
+    RES$summaryResults <- calcSummary(object$simulation$results, ...)  
   } else{
     RES$summaryResults <- NULL
   }
   # Summary multifunctionality
   if(!is.null(object$simulation$multifunctionality)) {
-    RES$summaryMultifunctionality <- resSummary(object$simulation$multifunctionality, ...)[2, -1]
+    RES$summaryMultifunctionality <- calcSummary(object$simulation$multifunctionality, ...)[2, -1]
   } else{
     RES$summaryMultifunctionality <- NULL
   }
   # Summary multisite parameters
   if(!is.null(object$simulation$multisite$results)) {
-    RES$summaryMultisiteResults <- resSummary(object$simulation$multisite$results, ...)
+    RES$summaryMultisiteResults <- calcSummary(object$simulation$multisite$results, ...)
   } else{
     RES$summaryMultisiteResults <- NULL
   }

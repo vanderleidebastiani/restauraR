@@ -3,7 +3,7 @@
 \encoding{UTF-8}
 \name{themeRestauraR}
 \alias{themeRestauraR}
-\title{Internal function. A custom theme to use in ggplot2 objects}
+\title{Internal function to return a custom theme for ggplot2 objects}
 \usage{
 themeRestauraR(baseSize = 10, legendPosition = "right")
 }
@@ -16,7 +16,7 @@ themeRestauraR(baseSize = 10, legendPosition = "right")
 A ggplot theme object.
 }
 \description{
-Internal function. A custom theme to use in ggplot2 objects
+Internal function to return a custom theme for ggplot2 objects
 }
 \seealso{
 \code{\link{simulateCommunities}}

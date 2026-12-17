@@ -3,7 +3,7 @@
 \encoding{UTF-8}
 \name{extractValuesLogicTest}
 \alias{extractValuesLogicTest}
-\title{Internal function to extract names and values of a vector of logic tests}
+\title{Internal function to extract names and values of a vector of logical tests}
 \usage{
 extractValuesLogicTest(parameters, logicTest, allowMultiple = FALSE)
 }
@@ -18,7 +18,7 @@ extractValuesLogicTest(parameters, logicTest, allowMultiple = FALSE)
 A named list with all numeric thresholds in the logical test. The names correspond to the names of the variables in the tests.
 }
 \description{
-Internal function to extract names and values of a vector of logic tests
+Internal function to extract names and values of a vector of logical tests
 }
 \seealso{
 \code{\link{simulateCommunities}}

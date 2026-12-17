@@ -3,18 +3,18 @@
 #' @encoding UTF-8
 #' @keywords MainFunction
 #' @export
-mergeSelection <- function(...) {
+mergeSelections <- function(...) {
   RES <- list(call = match.call())
   ARGS <- list(...)
   # Check object class
   if(!all(sapply(ARGS, function(x) inherits(x, "simRestSelect")))){
     stop("All objects must be of class simRestSelect")
   }
-  # Group
-  group <- lapply(ARGS, function(x) x$selection$group)
-  group <- lapply(group, data.table::as.data.table, keep.rownames = FALSE)
-  group <- data.table::rbindlist(group, use.names = TRUE, fill = TRUE)
-  RES$selection$group <- data.frame(group)
+  # Info
+  restInfo <- lapply(ARGS, function(x) x$selection$info)
+  restInfo <- lapply(restInfo, data.table::as.data.table, keep.rownames = FALSE)
+  restInfo <- data.table::rbindlist(restInfo, use.names = TRUE, fill = TRUE)
+  RES$selection$info <- data.frame(restInfo)
   # Composition
   comp <- lapply(ARGS, function(x) x$selection$composition)
   comp <- lapply(comp, data.table::as.data.table, keep.rownames = TRUE)
@@ -34,14 +34,14 @@ mergeSelection <- function(...) {
   baseline[is.na(baseline)] <- 0
   RES$selection$baseline <- baseline
   # Composition to remove
-  baseRemove <- lapply(ARGS, function(x) x$selection$remove)
-  baseRemove <- lapply(baseRemove, data.table::as.data.table, keep.rownames = TRUE)
-  baseRemove <- data.table::rbindlist(baseRemove, use.names = TRUE, fill = TRUE)
-  baseRemoveRowNames <- baseRemove$rn
-  baseRemove <- as.matrix(baseRemove[, -1, drop = FALSE])
-  rownames(baseRemove) <- baseRemoveRowNames
-  baseRemove[is.na(baseRemove)] <- 0
-  RES$selection$remove <- baseRemove
+  baseRemoval <- lapply(ARGS, function(x) x$selection$removal)
+  baseRemoval <- lapply(baseRemoval, data.table::as.data.table, keep.rownames = TRUE)
+  baseRemoval <- data.table::rbindlist(baseRemoval, use.names = TRUE, fill = TRUE)
+  baseRemovalRowNames <- baseRemoval$rn
+  baseRemoval <- as.matrix(baseRemoval[, -1, drop = FALSE])
+  rownames(baseRemoval) <- baseRemovalRowNames
+  baseRemoval[is.na(baseRemoval)] <- 0
+  RES$selection$removal <- baseRemoval
   # Results
   results <- lapply(ARGS, function(x) x$selection$results)
   results <- lapply(results, data.table::as.data.table, keep.rownames = FALSE)

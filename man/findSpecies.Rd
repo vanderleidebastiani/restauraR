@@ -3,7 +3,7 @@
 \encoding{UTF-8}
 \name{findSpecies}
 \alias{findSpecies}
-\title{Internal function to select species to generate simulated communities}
+\title{Internal function to select species for simulated communities}
 \usage{
 findSpecies(traits, maxDiver, constCWM, n, phi)
 }
@@ -22,7 +22,7 @@ findSpecies(traits, maxDiver, constCWM, n, phi)
 A vector with names of selected species, chosen based on their traits and desired trait profile.
 }
 \description{
-Internal function to select species to generate simulated communities
+Internal function to select species for simulated communities
 }
 \seealso{
 \code{\link{simulateCommunities}}, \code{\link{generateCommunityMatrices}}

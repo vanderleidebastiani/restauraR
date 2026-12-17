@@ -1,4 +1,4 @@
-#' @title Internal function to select species to generate simulated communities
+#' @title Internal function to select species for simulated communities
 #' @encoding UTF-8
 #' @importFrom Select selectSpecies
 #' @importFrom utils capture.output
@@ -32,16 +32,16 @@ findSpecies <- function(traits, maxDiver, constCWM, n, phi){
     selSpp <- vector(mode = "list", length = length(constCWM))
     names(selSpp) <- constCWM
     for(i in constCWM){
-      cons_i <- constraints[ , i]
-      t2c_i <- t2c[ , i, drop = FALSE]
-      selSpp_i <- matrix(NA, nrow = nSpeciesInt, ncol = 6)
-      for(j in 1:length(cons_i)){
-        jj <- cons_i[j]
-        names(jj) <- colnames(t2c_i)
-        invisible(utils::capture.output(selSpp_j <- Select::selectSpecies(t2c = t2c_i, constraints = jj, t2d = t2d, phi = phi, obj = "QH", euclid = FALSE)))    
-        selSpp_i[,j] <- selSpp_j$prob
+      consI <- constraints[ , i]
+      t2cI <- t2c[ , i, drop = FALSE]
+      selSppI <- matrix(NA, nrow = nSpeciesInt, ncol = 6)
+      for(j in 1:length(consI)){
+        jj <- consI[j]
+        names(jj) <- colnames(t2cI)
+        invisible(utils::capture.output(selSppJ <- Select::selectSpecies(t2c = t2cI, constraints = jj, t2d = t2d, phi = phi, obj = "QH", euclid = FALSE)))    
+        selSppI[,j] <- selSppJ$prob
       }
-      selSpp[[i]] <- selSpp_i 
+      selSpp[[i]] <- selSppI 
     }
     propMatrixSelSpp <- do.call(cbind, selSpp)
     sppMax <- c()

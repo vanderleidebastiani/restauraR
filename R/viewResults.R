@@ -62,7 +62,7 @@
 #' \strong{"ConvexHull"}
 #' 
 #' Draws species traits in a two-dimensional space and draws convex hulls enclosing the species present at the simulated, reference and 
-#' supplementary sites. The hull area provides a visual proxy for the functional space occupied by each community occupies. The traits data frame must be supplied. Exactly two trait 
+#' supplementary sites. The hull area provides a visual proxy for the functional space occupied by each community. The traits data frame must be supplied. Exactly two trait 
 #' names, one for each axis, must be supplied in the parameters argument.
 #' 
 #' \strong{"UpsetPlot"}
@@ -82,7 +82,7 @@
 #' @importFrom ggupset axis_combmatrix
 #' @importFrom plotly ggplotly layout
 #' @importFrom htmlwidgets onRender
-#' @param x An object of class "simRest" or "simRestSelect" to visualise results.
+#' @param x An object of class "simRest" or "simRestSelect" to visualise results or an object of class "ggplot" to explore in interactive plot.
 #' @param type Plot type. One of "Histogram", "ScatterPlot", "RidgesPlot", "ParallelCoordinate", "ForestPlot", "SpeciesRank", "DumbbellPlot", "ConvexHull" or "UpsetPlot". See details.
 #' @param parameters Character vector specifying the variable names for the plots: length 1 for "Histogram"/"RidgesPlot"/"ForestPlot"/"DumbbellPlot", length 2 for "ScatterPlot"/"ConvexHull", and length of at least 2 for "ParallelCoordinate". See details.
 #' @param highlight Character vector used to colour points and lines, one of "ResultType", "Scenario", "Site" or "Simulation". See details.
@@ -96,7 +96,6 @@
 #' @param typeMultifunctionality Character vector used to specify what is shown in the UpSet plot, "simulation", "reference", "supplementary" or "simulationPlusReference". See details.
 #' @param orderBy Method to order bars in the UpSet plot, "degree" or "frequency" (Default orderBy = "degree"). 
 #' @param nIntersections Maximum number of intersections that are shown in the UpSet plot (default nIntersections = NULL).
-#' @param p Object of class "ggplot" to explore in interactive plot.
 #' @param selectable Logical indicating whether the selection of simulations based on clicks is enabled. Only for "ScatterPlot", "ParallelCoordinate" and "ForestPlot" (only if showPoints is TRUE) types (default selectable = FALSE).
 #' @param maxChar The maximum number of characters to show in x-axis labels in the interactive plot. Used only in the UpSet plots (default maxChar = 10).
 #' @param ... Additional arguments passed to the ggplotly function.
@@ -120,13 +119,13 @@
 #'                                 restComp = cerrado$restoration,
 #'                                 maxDiver = c("SLA", "Height", "Seed"),
 #'                                 constCWM = "BT",
-#'                                 rich = c(10, 15),
-#'                                 it = 100)
+#'                                 richness = c(10, 15),
+#'                                 iterations = 100)
 #' scenario
 #' # Compute functional parameters
 #' scenario <- computeParameters(x = scenario,
 #'                               traits = cerrado$traits,
-#'                               ava = "Available",
+#'                               sppAvailable = "Available",
 #'                               cwm = "BT",
 #'                               rao = c("SLA", "Height", "Seed"),
 #'                               reference = cerrado$reference,
@@ -134,7 +133,7 @@
 #' scenario
 #' # Compute multifunctionality
 #' scenario <- computeMultifunctionality(scenario,
-#'                                       tests = c("CWM_BT > 9",
+#'                                       logicTest = c("CWM_BT > 9",
 #'                                                 "rao > 0.2"))
 #' scenario
 #' # Select communities - Priority selection - Multiple selection
@@ -236,7 +235,7 @@ viewResults <- function(x, type, parameters, highlight = c("ResultType", "Scenar
     stop("The x argument must be of class simRest or simRestSelect")
   }
   TYPE <- c("Histogram", "ScatterPlot", "RidgesPlot", "ParallelCoordinate", "ForestPlot", "SpeciesRank", "DumbbellPlot", "ConvexHull", "UpsetPlot")
-  typeTest <- pmatch(type, TYPE)
+  # typeTest <- pmatch(type, TYPE)
   typeTest <- match.arg(type, TYPE)
   p <- switch(typeTest,
     "Histogram" = plotResultsHistogram(x = x, parameters = parameters, showReference = showReference, showSupplementary = showSupplementary, showMultisite = showMultisite),

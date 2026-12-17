@@ -2,7 +2,7 @@
 #' @description Calculate the functional parameters of selected simulated community sets to optimise multi-site simulation selections. This function generates all unique combinations of one simulated community per restoration site and calculates multi-site indices for each combination.
 #' @encoding UTF-8
 #' @importFrom BAT beta.multi
-#' @param x A object of class "simRestSelect" to perform the optimisation.
+#' @param x An object of class "simRestSelect" to perform the optimisation.
 #' @param siteGroup Character vector specifying a parameter name to define simulation site groups.
 #' @param includeReference Logical argument specifying whether to include reference sites in index calculations (default includeReference = TRUE).
 #' @param maxComb Maximum number of simulation combinations to generate (default maxComb = 1000). If the total unique combinations exceed this limit, a random sample of combinations is generated.
@@ -13,9 +13,9 @@
 #' @returns A list (class "simRestSelect") with the elements:
 #' \item{call}{The arguments used.}
 #' \item{selection$composition}{A matrix with species composition for selected communities.}
-#' \item{selection$group}{A data frame with complementary information for selected sites.}
-#' \item{selection$baseline}{A matrix with with baseline species composition for simulated communities (contains all zeros when restComp is not provided.)}
-#' \item{selection$remove}{A matrix with with species removed for simulated communities (contains all zeros when restComp is not provided.)}
+#' \item{selection$info}{A data frame with complementary information for selected sites.}
+#' \item{selection$baseline}{A matrix with baseline species composition for simulated communities (contains all zeros when restComp is not provided.)}
+#' \item{selection$removal}{A matrix with species removed for simulated communities (contains all zeros when restComp is not provided.)}
 #' \item{selection$results}{A data frame with calculated parameters in each selected community.}
 #' \item{selection$multifunctionality}{A data frame with binary multifunctionality tests.}
 #' \item{selection$thresholds}{A vector with the count of selected communities at each threshold. When simulations are merged, it is not shown.}
@@ -46,8 +46,8 @@
 #'                                 restComp = cerrado$restoration,
 #'                                 maxDiver = c("SLA", "Height", "Seed"),
 #'                                 constCWM = "BT",
-#'                                 rich = c(10, 15),
-#'                                 it = 100)
+#'                                 richness = c(10, 15),
+#'                                 iterations = 100)
 #' scenario
 #' # Compute functional parameters
 #' scenario <- computeParameters(x = scenario,
@@ -58,7 +58,7 @@
 #' scenario
 #' # Compute multifunctionality
 #' scenario <- computeMultifunctionality(scenario,
-#'                                       tests = c("CWM_BT > 5.9",
+#'                                       logicTest = c("CWM_BT > 5.9",
 #'                                                 "rao > 0.2"))
 #' scenario
 #' # Select communities - Priority selection
@@ -94,15 +94,15 @@ optimiseSelection <- function(x, siteGroup = NULL, includeReference = TRUE, maxC
   } else if(methodTest == 3) {
     betaMultiMethod <- "soerensen"
   }
-  if(inherits(x, "simRest")){
-    xPar <- x$simulation$results
-    xComp <- x$simulation$composition
-    xMulti <- x$simulation$multifunctionality
-  } else{
-    xPar <- x$selection$results
-    xComp <- x$selection$composition
-    xMulti <- x$selection$multifunctionality
-  }
+  # if(inherits(x, "simRest")){
+  #   xPar <- x$simulation$results
+  #   xComp <- x$simulation$composition
+  #   xMulti <- x$simulation$multifunctionality
+  # } else{
+  xPar <- x$selection$results
+  xComp <- x$selection$composition
+  xMulti <- x$selection$multifunctionality
+  # }
   # Set the number and the names of result columns
   nColRes <- 1
   colnamesRes <- "totalRichness"
@@ -121,9 +121,9 @@ optimiseSelection <- function(x, siteGroup = NULL, includeReference = TRUE, maxC
       nColRes <- nColRes + 4
       colnamesRes <- c(colnamesRes,  "totalDiversity", "alphaDiversity", "betaDiversity", "Fst")  
     } else{
-        # Set the number of result columns
-        nColRes <- nColRes + 5
-        colnamesRes <- c(colnamesRes,  "Btotal", "Brepl", "Brich", "Bgain", "Bloss")  
+      # Set the number of result columns
+      nColRes <- nColRes + 5
+      colnamesRes <- c(colnamesRes,  "Btotal", "Brepl", "Brich", "Bgain", "Bloss")  
     }
   }
   # Set siteGroups
@@ -173,10 +173,10 @@ optimiseSelection <- function(x, siteGroup = NULL, includeReference = TRUE, maxC
       for(i in 1:length(beta)){
         if(inherits(beta[[i]], "character")){
           if(!all(beta[[i]] %in% traitsNames)){
-            stop("Each element in the beta list must be either a character vector of specifying one or more columns from the traits data frame or a distance matrix")
+            stop("Each element in the beta list must be either a character vector specifying one or more columns from the traits data frame or a distance matrix")
           }
-          traitSub <- scale(traits[, beta[[i]], drop = FALSE] )
-          dis <- stats::dist(traitSub)
+          traitsSub <- scale(traits[, beta[[i]], drop = FALSE] )
+          dis <- stats::dist(traitsSub)
           DIST[[i]] <-  as.matrix(dis)
         } else if(inherits(beta[[i]], "dist")){
           DIST[[i]] <-  as.matrix(beta[[i]])
@@ -199,7 +199,7 @@ optimiseSelection <- function(x, siteGroup = NULL, includeReference = TRUE, maxC
     } else{ # If a vector
       if(inherits(beta, "character")){
         if(!all(beta %in% traitsNames)){
-          stop("The beta argument must be either a character vector specifying a single columm from the traits data frame, a distance matrix, or a list ontaining these elements")
+          stop("The beta argument must be either a character vector specifying a single column from the traits data frame, a distance matrix, or a list containing these elements")
         }
         traitsSub <- scale(traits[, beta, drop = FALSE] )
         dis <- stats::dist(traitsSub)

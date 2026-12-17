@@ -23,31 +23,30 @@
 #' @importFrom SYNCSA matrix.t
 #' @importFrom stats dist
 #' @aliases computeMultifunctionality standardiseParameters
-#' @param x A object of class "simRest" or "simRestSelect" to perform communities parameters.
+#' @param x An object of class "simRest" or "simRestSelect" to perform communities parameters.
 #' @param traits Data frame or matrix with species traits. Traits as columns and species as rows.
-#' @param ava Character vector specifying the trait name that indicates the availability of species in traits data (binary: 1 = available, 0 = unavailable).
-#' @param cwm Character vector specifying traits names to calculate Community Weighted Mean (CWM). One CWM is calculated for each trait.
-#' @param cwv Character vector specifying traits names to calculate Community Weighted Variance (CWV). One CWV is calculated for each trait.
+#' @param sppAvailable Character vector specifying the trait name that indicates the availability of species in traits data (binary: 1 = available, 0 = unavailable).
+#' @param cwm Character vector specifying trait names to calculate Community Weighted Mean (CWM). One CWM is calculated for each trait.
+#' @param cwv Character vector specifying trait names to calculate Community Weighted Variance (CWV). One CWV is calculated for each trait.
 #' @param rao Character vector specifying trait names to calculate Rao's Quadratic Entropy, or distance matrix (class dist). This argument can be a list to calculate multiple Rao indices using different trait sets or species distance matrices.
-#' @param cost Character vector specifying traits names containing cost per individual for restoration cost estimation.
-#' @param dens Character vector specifying traits names containing species planting density information for cost calculations. Used only in the method "proportions".
+#' @param cost Character vector specifying trait names containing cost per individual for restoration cost estimation.
+#' @param plantingDensity Character vector specifying trait names containing species planting density information for cost calculations. Used only in the method "proportions".
 #' @param traitsFUN A character vector of trait names to be used in the custom analysis (FUN argument).
 #' @param FUN A function object to perform the custom analysis.
 #' @param ... Other arguments passed to the custom analysis (FUN argument).
-#' @param dissimilarity Character vector specifying traits names to calculate dissimilarity with reference sites, or distance matrix (class dist).
+#' @param dissimilarity Character vector specifying trait names to calculate dissimilarity with reference sites, or distance matrix (class dist).
 #' @param reference Matrix with species composition in the reference sites. NAs not accepted. (default reference = NULL)
 #' @param supplementary Matrix with species composition in the supplementary sites. NAs not accepted. (default supplementary = NULL).
-#' @param tests Character vector of logical tests for multifunctionality assessment. 
+#' @param logicTest Character vector of logical tests for multifunctionality assessment or to extract the mean value of the threshold method.
 #' @param parameters Character vector of parameters names to standardised.
 #' @param method Standardisation method, "max", "standardise" or "threshold". 
 #' @param createNew Logical indicating whether standardised parameters are saved in new columns (default createNew = FALSE).
-#' @param logicTest Character vector of logical tests used to extract the mean value of the threshold method. See details. (default logic Test = NULL).
 #' @returns A list (class "simRest" or "simRestSelect") with the elements:
 #' \item{call}{The arguments used.}
 #' \item{simulation$composition}{A matrix with species composition for simulated communities.}
-#' \item{simulation$group}{A data frame with complementary information for restoration sites.}
+#' \item{simulation$info}{A data frame with complementary information for restoration sites.}
 #' \item{simulation$baseline}{A matrix with baseline species composition for simulated communities (contains all zeros when restComp is not provided.)}
-#' \item{simulation$remove}{A matrix with with species removed for simulated communities (contains all zeros when restComp is not provided.)}
+#' \item{simulation$removal}{A matrix with species removed for simulated communities (contains all zeros when restComp is not provided.)}
 #' \item{simulation$results}{A data frame with calculated parameters in each simulated community.}
 #' \item{simulation$multifunctionality}{A data frame with binary multifunctionality tests.}
 #' \item{reference$composition}{A matrix with species composition for reference sites}
@@ -72,20 +71,20 @@
 #' head(cerrado$traits)
 #' # Simulation
 #' scenario <- simulateCommunities(traits = cerrado$traits,
-#'                          ava = "Available",
+#'                          sppAvailable = "Available",
 #'                          maxDiver = c("SLA", "Height", "Seed"),
 #'                          constCWM = "BT",
-#'                          rich = c(10, 15),
-#'                          it = 100)
+#'                          richness = c(10, 15),
+#'                          iterations = 100)
 #' scenario
 #' # Compute functional parameters
 #' scenario <- computeParameters(x = scenario,
 #'                               traits = cerrado$traits,
-#'                               ava = "Available",
+#'                               sppAvailable = "Available",
 #'                               cwm = "BT",
 #'                               rao = c("SLA", "Height", "Seed"),
 #'                               cost = "Cost",
-#'                               dens = "Density",
+#'                               plantingDensity = "Density",
 #'                               dissimilarity = c("SLA", "Height", "Seed"),
 #'                               reference = cerrado$reference)
 #' scenario
@@ -96,11 +95,11 @@
 #' scenario
 #' # Compute multifunctionality
 #' scenario <- computeMultifunctionality(x = scenario,
-#'                                  tests = c("CWM_BT > 5.9",
+#'                                  logicTest = c("CWM_BT > 5.9",
 #'                                            "rao > 0.2"))
 #' scenario
 #' @export
-computeParameters <- function(x, traits, ava = NULL, cwm = NULL, cwv = NULL, rao = NULL, cost = NULL, dens = NULL, traitsFUN = NULL, FUN = NULL, dissimilarity = NULL, reference = NULL, supplementary = NULL, ...){
+computeParameters <- function(x, traits, sppAvailable = NULL, cwm = NULL, cwv = NULL, rao = NULL, cost = NULL, plantingDensity = NULL, traitsFUN = NULL, FUN = NULL, dissimilarity = NULL, reference = NULL, supplementary = NULL, ...){
   # Check object class
   if(!inherits(x, "simRest")){
     stop("The x argument must be of class simRest")
@@ -108,7 +107,7 @@ computeParameters <- function(x, traits, ava = NULL, cwm = NULL, cwv = NULL, rao
   # Check data
   checkRestauraRData(traits = traits, 
                      restComp = NULL, 
-                     restGroup = NULL,
+                     restInfo = NULL,
                      reference = reference, 
                      supplementary = supplementary,
                      sppDist = rao,
@@ -116,7 +115,7 @@ computeParameters <- function(x, traits, ava = NULL, cwm = NULL, cwv = NULL, rao
   # Check dissimilarity if provided
   checkRestauraRData(traits = traits, 
                      restComp = NULL, 
-                     restGroup = NULL,
+                     restInfo = NULL,
                      reference = NULL, 
                      supplementary = NULL,
                      sppDist = dissimilarity,
@@ -205,11 +204,11 @@ computeParameters <- function(x, traits, ava = NULL, cwm = NULL, cwv = NULL, rao
   # Calculate parameters
   out <- NULL
   # Count species unavailable
-  if(!is.null(ava)){
-    if(!inherits(ava, "character") || !all(ava %in% traitsNames) || length(ava)>1){
-      stop("The ava argument must be a character vector specifying a single columm from the traits data frame")
+  if(!is.null(sppAvailable)){
+    if(!inherits(sppAvailable, "character") || !all(sppAvailable %in% traitsNames) || length(sppAvailable)>1){
+      stop("The sppAvailable argument must be a character vector specifying a single column from the traits data frame")
     }
-    UNA <- apply(composition, 1, FUN = function(a) sum(a[!as.logical(traits[,ava])] > 0) )
+    UNA <- apply(composition, 1, FUN = function(a) sum(a[!as.logical(traits[,sppAvailable])] > 0) )
     out <- cbind(out, unavailable = UNA)
   }
   # Richness
@@ -246,10 +245,10 @@ computeParameters <- function(x, traits, ava = NULL, cwm = NULL, cwv = NULL, rao
       for(i in 1:length(rao)){
         if(inherits(rao[[i]], "character")){
           if(!all(rao[[i]] %in% traitsNames)){
-            stop("Each element in the rao list must be either a character vector of specifying one or more columns from the traits data frame or a distance matrix")
+            stop("Each element in the rao list must be either a character vector specifying one or more columns from the traits data frame or a distance matrix")
           }
-          traitSub <- scale(traits[, rao[[i]], drop = FALSE] )
-          dis <- stats::dist(traitSub)
+          traitsSub <- scale(traits[, rao[[i]], drop = FALSE] )
+          dis <- stats::dist(traitsSub)
           RAOtemp <- SYNCSA::rao.diversity(comm = composition, phylodist = as.matrix(dis))$PhyRao
         } else if(inherits(rao[[i]], "dist")){
           RAOtemp <- SYNCSA::rao.diversity(comm = composition, phylodist = as.matrix(rao[[i]]))$PhyRao
@@ -265,7 +264,7 @@ computeParameters <- function(x, traits, ava = NULL, cwm = NULL, cwv = NULL, rao
     } else{ # If a vector
       if(inherits(rao, "character")){
         if(!all(rao %in% traitsNames)){
-          stop("The rao argument must be either a character vector specifying a single columm from the traits data frame, a distance matrix, or a list ontaining these elements")
+          stop("The rao argument must be either a character vector specifying a single column from the traits data frame, a distance matrix, or a list containing these elements")
         }
         traitsSub <- scale(traits[, rao, drop = FALSE] )
         dis <- stats::dist(traitsSub)
@@ -279,17 +278,17 @@ computeParameters <- function(x, traits, ava = NULL, cwm = NULL, cwv = NULL, rao
   # Cost 
   if(!is.null(cost)){
     if(!inherits(cost, "character") || !all(cost %in% traitsNames) || length(cost)>1){
-      stop("The cost argument must be a character vector specifying a single columm from the traits data frame")
+      stop("The cost argument must be a character vector specifying a single column from the traits data frame")
     }
     costMat <- as.matrix(traits[, cost, drop = FALSE])
     # If not all integer (proportions method)
     if(!allInteger){
-      if(!is.null(dens)){
-        if(!inherits(dens, "character") || !all(dens %in% traitsNames) || length(dens)>1){
-          stop("The dens argument must be a character vector specifying a single columm from the traits data frame")
+      if(!is.null(plantingDensity)){
+        if(!inherits(plantingDensity, "character") || !all(plantingDensity %in% traitsNames) || length(plantingDensity)>1){
+          stop("The plantingDensity argument must be a character vector specifying a single column from the traits data frame")
         }
-        densMat <- as.matrix(traits[, dens, drop = FALSE])
-        costMat <- costMat*densMat
+        densityMat <- as.matrix(traits[, plantingDensity, drop = FALSE])
+        costMat <- costMat*densityMat
         COST <- composition%*%costMat
         out <- cbind(out, cost = COST)
       } 
@@ -315,7 +314,7 @@ computeParameters <- function(x, traits, ava = NULL, cwm = NULL, cwv = NULL, rao
     nRef <- nrow(reference)
     if(inherits(dissimilarity, "character")){
       if(!all(dissimilarity %in% traitsNames)){
-        stop("The dissimilarity argument must be either a character vector specifying a single columm from the traits data frame or a distance matrix")
+        stop("The dissimilarity argument must be either a character vector specifying a single column from the traits data frame or a distance matrix")
       }
       traitsSub <- scale(traits[, dissimilarity, drop = FALSE])
       dis <- stats::dist(traitsSub)
@@ -345,21 +344,21 @@ computeParameters <- function(x, traits, ava = NULL, cwm = NULL, cwv = NULL, rao
   if(!is.null(reference) || !is.null(supplementary)){
     if(!is.null(reference) && is.null(supplementary)){
       x$reference$results <- cbind.data.frame(out[seq.int(nRef), , drop = FALSE])
-      x$simulation$results <- cbind.data.frame(x$simulation$group, out[-1*seq.int(nRef), , drop = FALSE])  
+      x$simulation$results <- cbind.data.frame(x$simulation$info, out[-1*seq.int(nRef), , drop = FALSE])  
     }
     if(!is.null(supplementary) && is.null(reference)){
       nTotal <- nrow(out)
-      x$simulation$results <- cbind.data.frame(x$simulation$group, out[seq.int(nTotal-nSupple), , drop = FALSE])  
+      x$simulation$results <- cbind.data.frame(x$simulation$info, out[seq.int(nTotal-nSupple), , drop = FALSE])  
       x$supplementary$results <- cbind.data.frame(out[-1*seq.int(nTotal-nSupple), , drop = FALSE])
     }
     if(!is.null(reference) && !is.null(supplementary)){
       nTotal <- nrow(out)
       x$reference$results <- cbind.data.frame(out[seq.int(nRef), , drop = FALSE])
-      x$simulation$results <- cbind.data.frame(x$simulation$group, out[seq.int(nTotal)[(nRef+1):(nSim+nRef)], , drop = FALSE])
+      x$simulation$results <- cbind.data.frame(x$simulation$info, out[seq.int(nTotal)[(nRef+1):(nSim+nRef)], , drop = FALSE])
       x$supplementary$results <- cbind.data.frame(out[seq.int(nTotal)[(nRef+nSim+1):nTotal], , drop = FALSE])
     }
   } else {
-    x$simulation$results <- cbind.data.frame(x$simulation$group, out)  
+    x$simulation$results <- cbind.data.frame(x$simulation$info, out)  
   }
   rownames(x$simulation$results) <- NULL
   return(x)

@@ -3,20 +3,14 @@
 \encoding{UTF-8}
 \name{makeCombinations}
 \alias{makeCombinations}
-\title{Internal function to make groups combinations}
+\title{Internal function to generate groups combinations}
 \usage{
-makeCombinations(
-  x,
-  groups = NULL,
-  minSubset = 1,
-  maxSubset = 1,
-  maxComb = 1000
-)
+makeCombinations(x, group = NULL, minSubset = 1, maxSubset = 1, maxComb = 1000)
 }
 \arguments{
 \item{x}{A vector with elements from which to generate the combinations.}
 
-\item{groups}{A vector with the groups which the element belongs.}
+\item{group}{A vector indicating the group to which each element belongs.}
 
 \item{minSubset}{Minimum number of elements to include in each combination.}
 

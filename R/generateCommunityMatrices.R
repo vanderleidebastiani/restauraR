@@ -4,10 +4,10 @@
 #' @importFrom stats rlnorm
 #' @importFrom utils setTxtProgressBar
 #' @param traits Data frame or matrix with species traits. Traits as columns and species as rows.
-#' @param ava Character vector specifying the trait name that indicates the availability of species in traits data (binary: 1 = available, 0 = unavailable).
-#' @param und Character vector specifying the trait name that indicates undesired species in traits data (binary: 1 = undesired, 0 = desired).
-#' @param it Number of iterations (communities) to generate.
-#' @param rich Numeric vector of length 2 specifying the richness range in each community.
+#' @param sppAvailable Character vector specifying the trait name that indicates the availability of species in traits data (binary: 1 = available, 0 = unavailable).
+#' @param sppUndesired Character vector specifying the trait name that indicates undesired species in traits data (binary: 1 = undesired, 0 = desired).
+#' @param iterations Number of iterations (communities) to generate.
+#' @param richness Numeric vector of length 2 specifying the richness range in each community.
 #' @param maxDiver Character vector specifying trait names to functional diversity optimisation (Rao Quadratic Entropy), or distance matrix (object of class "dist").
 #' @param constCWM Character vector specifying trait names to constrain Community Weighted Mean (CWM) while maximising functional diversity. Constraints are driven across the range of each trait.
 #' @param phi Numeric parameter bounded between 0 and 1 that weights the relative importance of either quadratic entropy or entropy.
@@ -17,9 +17,9 @@
 #' @param method Method to obtain the samples, "proportions" or "individuals" (Default method = "proportions").
 #' @param cooccur Matrix with co-occurrence probabilities between species to constrain ecological assembly patterns.
 #' @param minAbund Minimal abundance or proportion threshold to maintain for each species in simulated communities. 
-#' @param group Character vector specifying the trait name that indicates the group to which the species belongs.
-#' @param probGroupRich Numeric vector of probabilities to draw species richness in each group.
-#' @param probGroupAbund Numeric vector of probabilities to draw individuals or relative abundances in each group.
+#' @param sppGroup Character vector specifying the trait name that indicates the group to which the species belongs.
+#' @param probGroupRich Numeric vector of probabilities to draw species richness in each species group.
+#' @param probGroupAbund Numeric vector of probabilities to draw individuals or relative abundances in each species group.
 #' @param progressbar An object of class txtProgressBar.
 #' @param nTotal Total number of iterations to the progress bar.
 #' @param nCurrent Current iteration to the progress bar.
@@ -27,46 +27,46 @@
 #' @author See \code{\link{restauraR-package}}.
 #' @seealso \code{\link{simulateCommunities}}, \code{\link{findSpecies}}
 #' @keywords InternalFunction
-generateCommunityMatrices <- function(traits, ava, und, it, rich, maxDiver, constCWM, phi, nInd, cvAbund, prob, method, cooccur, minAbund, group, probGroupRich, probGroupAbund,
+generateCommunityMatrices <- function(traits, sppAvailable, sppUndesired, iterations, richness, maxDiver, constCWM, phi, nInd, cvAbund, prob, method, cooccur, minAbund, sppGroup, probGroupRich, probGroupAbund,
                                       progressbar, nTotal, nCurrent){
   # Remove undesired species
-  if(!is.null(und)){
-    undLog <- as.logical(traits[,und])
-    traits <- traits[!undLog,] # remove undesired species
+  if(!is.null(sppUndesired)){
+    sppUndesiredLogical <- as.logical(traits[,sppUndesired])
+    traits <- traits[!sppUndesiredLogical,] # remove undesired species
     if(!is.null(cooccur)){
-      cooccur <- cooccur[!undLog, !undLog] # remove undesired species
+      cooccur <- cooccur[!sppUndesiredLogical, !sppUndesiredLogical] # remove undesired species
     }
   }
   # Basic input parameters
   nSpecies <- nrow(traits)
   species <- rownames(traits)
   # Check
-  if(rich[1] > nSpecies){
+  if(richness[1] > nSpecies){
     stop("Minimum richness value exceeds total number of species")
   }
-  if(!is.null(ava)){
-    nAva <- sum(as.logical(traits[,ava]))
-    if(rich[1] > nAva){
+  if(!is.null(sppAvailable)){
+    nAvailable <- sum(as.logical(traits[, sppAvailable]))
+    if(richness[1] > nAvailable){
       stop("Minimum richness value exceeds number of available species")
     }
   }
   # Set number of iterations for simulations
   if(!is.null(maxDiver)){
-    if(!is.null(ava)){
-      itMax <- round(0.25*it)
-      itMaxAva <- round(0.25*it)
-      itAva <- round(0.25*it)
-      itAll <- it - itMax - itMaxAva - itAva
+    if(!is.null(sppAvailable)){
+      itMax <- round(0.25*iterations)
+      itMaxAva <- round(0.25*iterations)
+      itAva <- round(0.25*iterations)
+      itAll <- iterations - itMax - itMaxAva - itAva
     } else{
-      itMax <- round(0.5*it)
-      itAll <- it - itMax
+      itMax <- round(0.5*iterations)
+      itAll <- iterations - itMax
     }
   } else {
-    if(!is.null(ava)){
-      itAva <- round(0.5*it)
-      itAll <- it - itAva
+    if(!is.null(sppAvailable)){
+      itAva <- round(0.5*iterations)
+      itAll <- iterations - itAva
     } else{
-      itAll <- it
+      itAll <- iterations
     }
   }
   # Probabilities to draw individuals
@@ -76,58 +76,58 @@ generateCommunityMatrices <- function(traits, ava, und, it, rich, maxDiver, cons
     probVector <- NULL
   }
   # Simulation in each group of species
-  if(!is.null(group)){
-    group <- as.character(traits[, group])
-    uniqueGroups <- unique(group)
+  if(!is.null(sppGroup)){
+    sppGroup <- as.character(traits[, sppGroup])
+    uniqueGroups <- unique(sppGroup)
     # probGroupRich is optional
     if(!is.null(probGroupRich)){
       if(!all(names(probGroupRich) %in% uniqueGroups)){
-        stop("The names in probGroupRich must match the group names")
+        stop("The names in probGroupRich must match the species group names")
       }  
     }
-    # probGroupAbund is mandatory with group argument
+    # probGroupAbund is mandatory with sppGroup argument
     if(!all(names(probGroupAbund) %in% uniqueGroups)){
-      stop("The names in probGroupAbund must match the group names")
+      stop("The names in probGroupAbund must match the species group names")
     } 
   }
   # Run simulation with all available species
-  if(!is.null(ava)){
-    avaLog <- as.logical(traits[,ava])
-    if(sum(avaLog) < rich[2]){
-      nsp <- sum(avaLog) 
+  if(!is.null(sppAvailable)){
+    sppAvailableLogical <- as.logical(traits[,sppAvailable])
+    if(sum(sppAvailableLogical) < richness[2]){
+      nsp <- sum(sppAvailableLogical) 
       vLen <- nsp
     } else {
-      nsp <- rich[2]
-      vLen <- sum(avaLog)
+      nsp <- richness[2]
+      vLen <- sum(sppAvailableLogical)
     }
-    cooccurTemp <- cooccur[avaLog, avaLog, drop = FALSE]
+    cooccurTemp <- cooccur[sppAvailableLogical, sppAvailableLogical, drop = FALSE]
     propMatrixAva <- matrix(0, ncol = nSpecies, nrow = itAva)
     for(i in 1:itAva){
       if (!is.null(progressbar)) {
         nCurrent <- nCurrent + 1
         utils::setTxtProgressBar(progressbar, nCurrent/nTotal)
       }
-      if(!is.null(group)){
-        propMatrixAva[i, avaLog] <- sampleAbundanceGroups(nRich1 = rich[1],
+      if(!is.null(sppGroup)){
+        propMatrixAva[i, sppAvailableLogical] <- sampleAbundanceGroups(nRich1 = richness[1],
                                                           nRich2 = nsp, 
                                                           nInd1 = nInd[1], 
                                                           nInd2 = nInd[2], 
                                                           cvAbund = cvAbund,
-                                                          prob = probVector[avaLog], 
+                                                          prob = probVector[sppAvailableLogical], 
                                                           method = method,
                                                           cooccur = cooccurTemp,
                                                           minAbund = minAbund,
-                                                          group = group[avaLog], 
+                                                          group = sppGroup[sppAvailableLogical], 
                                                           probGroupRich = probGroupRich, 
                                                           probGroupAbund = probGroupAbund)
       } else{
-        propMatrixAva[i, avaLog] <- sampleAbundance(nRich1 = rich[1], 
+        propMatrixAva[i, sppAvailableLogical] <- sampleAbundance(nRich1 = richness[1], 
                                                     nRich2 = nsp, 
-                                                    sPool = vLen, 
+                                                    nPool = vLen, 
                                                     nInd1 = nInd[1], 
                                                     nInd2 = nInd[2], 
                                                     cvAbund = cvAbund, 
-                                                    prob = probVector[avaLog], 
+                                                    prob = probVector[sppAvailableLogical], 
                                                     method = method,
                                                     cooccur = cooccurTemp,
                                                     minAbund = minAbund)  
@@ -141,9 +141,9 @@ generateCommunityMatrices <- function(traits, ava, und, it, rich, maxDiver, cons
       nCurrent <- nCurrent + 1
       utils::setTxtProgressBar(progressbar, nCurrent/nTotal)
     }
-    if(!is.null(group)){
-      propMatrixPool[i, ] <- sampleAbundanceGroups(nRich1 = rich[1],
-                                                   nRich2 = rich[2], 
+    if(!is.null(sppGroup)){
+      propMatrixPool[i, ] <- sampleAbundanceGroups(nRich1 = richness[1],
+                                                   nRich2 = richness[2], 
                                                    nInd1 = nInd[1], 
                                                    nInd2 = nInd[2], 
                                                    cvAbund = cvAbund,
@@ -151,13 +151,13 @@ generateCommunityMatrices <- function(traits, ava, und, it, rich, maxDiver, cons
                                                    method = method,
                                                    cooccur = cooccur,
                                                    minAbund = minAbund,
-                                                   group = group, 
+                                                   group = sppGroup, 
                                                    probGroupRich = probGroupRich, 
                                                    probGroupAbund = probGroupAbund)
     } else{
-      propMatrixPool[i,] <- sampleAbundance(nRich1 = rich[1], 
-                                            nRich2 = rich[2], 
-                                            sPool = nSpecies, 
+      propMatrixPool[i,] <- sampleAbundance(nRich1 = richness[1], 
+                                            nRich2 = richness[2], 
+                                            nPool = nSpecies, 
                                             nInd1 = nInd[1], 
                                             nInd2 = nInd[2], 
                                             cvAbund = cvAbund, 
@@ -170,13 +170,13 @@ generateCommunityMatrices <- function(traits, ava, und, it, rich, maxDiver, cons
   # Maximize diversity
   if(!is.null(maxDiver)){
     # Find distant species 
-    sppMax <- findSpecies(traits, maxDiver, constCWM, rich[1], phi)
+    sppMax <- findSpecies(traits, maxDiver, constCWM, richness[1], phi)
     # Run simulation with species that maximise rao
-    if(length(sppMax) < rich[2]){
+    if(length(sppMax) < richness[2]){
       nsp <- length(sppMax)
       vLen <- nsp
     } else {
-      nsp <- rich[2]
+      nsp <- richness[2]
       vLen <- length(sppMax)
     }
     propMatrixSelSpp <- matrix(0, ncol = nSpecies, nrow = itMax)
@@ -187,8 +187,8 @@ generateCommunityMatrices <- function(traits, ava, und, it, rich, maxDiver, cons
         nCurrent <- nCurrent + 1
         utils::setTxtProgressBar(progressbar, nCurrent/nTotal)
       }
-      if(!is.null(group)){
-        propMatrixSelSpp[i, sppMaxPos] <- sampleAbundanceGroups(nRich1 = rich[1],
+      if(!is.null(sppGroup)){
+        propMatrixSelSpp[i, sppMaxPos] <- sampleAbundanceGroups(nRich1 = richness[1],
                                                                 nRich2 = nsp, 
                                                                 nInd1 = nInd[1], 
                                                                 nInd2 = nInd[2], 
@@ -197,13 +197,13 @@ generateCommunityMatrices <- function(traits, ava, und, it, rich, maxDiver, cons
                                                                 method = method,
                                                                 cooccur = cooccurTemp,
                                                                 minAbund = minAbund,
-                                                                group = group[sppMaxPos], 
+                                                                group = sppGroup[sppMaxPos], 
                                                                 probGroupRich = probGroupRich, 
                                                                 probGroupAbund = probGroupAbund)
       } else{
-        propMatrixSelSpp[i, sppMaxPos] <- sampleAbundance(nRich1 = rich[1], 
+        propMatrixSelSpp[i, sppMaxPos] <- sampleAbundance(nRich1 = richness[1], 
                                                           nRich2 = nsp, 
-                                                          sPool = vLen, 
+                                                          nPool = vLen, 
                                                           nInd1 = nInd[1], 
                                                           nInd2 = nInd[2], 
                                                           cvAbund = cvAbund, 
@@ -213,16 +213,16 @@ generateCommunityMatrices <- function(traits, ava, und, it, rich, maxDiver, cons
                                                           minAbund = minAbund)
       }
     }
-    if(!is.null(ava)){
+    if(!is.null(sppAvailable)){
       # Find distant species that are available
-      avaLog <- as.logical(traits[,ava])
-      sppMaxAva <- findSpecies(traits[avaLog, ], maxDiver, constCWM, rich[1], phi)
+      sppAvailableLogical <- as.logical(traits[,sppAvailable])
+      sppMaxAva <- findSpecies(traits[sppAvailableLogical, ], maxDiver, constCWM, richness[1], phi)
       # Run simulation with species that maximise rao and are available
-      if(length(sppMaxAva) < rich[2]){
+      if(length(sppMaxAva) < richness[2]){
         nsp <- length(sppMaxAva) 
         vLen <- nsp
       } else {
-        nsp <- rich[2]
+        nsp <- richness[2]
         vLen <- length(sppMaxAva)
       }
       propMatrixSelSppAva <- matrix(0, ncol = nSpecies, nrow = itMaxAva)
@@ -233,8 +233,8 @@ generateCommunityMatrices <- function(traits, ava, und, it, rich, maxDiver, cons
           nCurrent <- nCurrent + 1
           utils::setTxtProgressBar(progressbar, nCurrent/nTotal)
         }
-        if(!is.null(group)){
-          propMatrixSelSppAva[i, sppMaxAvaPos] <- sampleAbundanceGroups(nRich1 = rich[1],
+        if(!is.null(sppGroup)){
+          propMatrixSelSppAva[i, sppMaxAvaPos] <- sampleAbundanceGroups(nRich1 = richness[1],
                                                                         nRich2 = nsp, 
                                                                         nInd1 = nInd[1], 
                                                                         nInd2 = nInd[2], 
@@ -243,13 +243,13 @@ generateCommunityMatrices <- function(traits, ava, und, it, rich, maxDiver, cons
                                                                         method = method,
                                                                         cooccur = cooccurTemp,
                                                                         minAbund = minAbund,
-                                                                        group = group[sppMaxAvaPos], 
+                                                                        group = sppGroup[sppMaxAvaPos], 
                                                                         probGroupRich = probGroupRich, 
                                                                         probGroupAbund = probGroupAbund)
         } else{
-          propMatrixSelSppAva[i, sppMaxAvaPos] <- sampleAbundance(nRich1 = rich[1], 
+          propMatrixSelSppAva[i, sppMaxAvaPos] <- sampleAbundance(nRich1 = richness[1], 
                                                                   nRich2 = nsp, 
-                                                                  sPool = vLen, 
+                                                                  nPool = vLen, 
                                                                   nInd1 = nInd[1], 
                                                                   nInd2 = nInd[2], 
                                                                   cvAbund = cvAbund, 
@@ -263,7 +263,7 @@ generateCommunityMatrices <- function(traits, ava, und, it, rich, maxDiver, cons
   }
   # Bind all matrices
   if(!is.null(maxDiver)){
-    if(!is.null(ava)){
+    if(!is.null(sppAvailable)){
       propMatrix <- rbind(propMatrixSelSpp, propMatrixSelSppAva,
                           propMatrixAva, propMatrixPool)
     } else{
@@ -271,13 +271,13 @@ generateCommunityMatrices <- function(traits, ava, und, it, rich, maxDiver, cons
                           propMatrixPool)
     }
   } else {
-    if(!is.null(ava)){
+    if(!is.null(sppAvailable)){
       propMatrix <- rbind(propMatrixAva, propMatrixPool)
     } else{
       propMatrix <- propMatrixPool
     }
   }
-  rownames(propMatrix) <- sprintf("sim%d", seq_len(nrow(propMatrix)))
+  rownames(propMatrix) <- sprintf("sim_%d", seq_len(nrow(propMatrix)))
   colnames(propMatrix) <- species
   # propMatrix
   return(propMatrix)

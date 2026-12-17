@@ -1,13 +1,13 @@
-#' @title Internal function to data validation for restauraR package inputs
+#' @title Internal function for data validation of restauraR package inputs
 #' @encoding UTF-8
 #' @param traits Data frame or matrix with species traits. Traits as columns and species as rows.
 #' @param restComp Community matrix with species composition in the restoration sites. NAs not accepted.
-#' @param restGroup Data frame or matrix with complementary information for restoration sites.
+#' @param restInfo Data frame or matrix with complementary information for restoration sites.
 #' @param reference Community matrix with species composition in the reference sites.
 #' @param supplementary Community matrix with species composition in the supplementary sites.
 #' @param sppDist Pairwise distance matrix between species (e.g., functional or phylogenetic distances).
 #' @param cooccur A matrix with co-occurrence probabilities between species.
-#' @param restRemove Matrix with species proportion to remove in restoration sites.
+#' @param restRemoval Matrix with species proportion to remove in restoration sites.
 #' @param asList A logical argument to specify if return the results in as list format or trigger errors/warnings directly.
 #' @returns A list with the elements when `asList = TRUE`:
 #' \item{checkStatus}{The global validation status: "success", "warning", or "error".}
@@ -18,12 +18,12 @@
 #' @keywords InternalFunction
 checkRestauraRData <- function(traits = NULL, 
                                restComp = NULL, 
-                               restGroup = NULL,
+                               restInfo = NULL,
                                reference = NULL, 
                                supplementary = NULL,
                                sppDist = NULL,
                                cooccur = NULL,
-                               restRemove = NULL,
+                               restRemoval = NULL,
                                asList = TRUE)
 {
   RES <- list()
@@ -120,8 +120,8 @@ checkRestauraRData <- function(traits = NULL,
       fCheckBasic(traits, objName = "traits", asList = FALSE)
       fCheckNA(traits, objName = "traits", asList = FALSE)
     }
-    traitsType <- sapply(traits, vectorClass)
-    if (any(traitsType == "character")) {
+    varClassTraits <- sapply(traits, vectorClass)
+    if (any(varClassTraits == "character")) {
       if(asList){
         checkMessage <- c(checkMessage, "Error: The traits data must contain only numeric, binary, factor or ordinal variables")  
       } else{
@@ -131,9 +131,9 @@ checkRestauraRData <- function(traits = NULL,
     sppTraits <- rownames(traits)
   } else{
     if(asList){
-      checkMessage <- c(checkMessage, "Error: The traits data is requerid")  
+      checkMessage <- c(checkMessage, "Error: The traits data is required")  
     } else{
-      stop("The traits data is requerid", call. = FALSE)
+      stop("The traits data is required", call. = FALSE)
     }
   }
   sppComp <- c()
@@ -145,8 +145,8 @@ checkRestauraRData <- function(traits = NULL,
       fCheckBasic(restComp, objName = "restComp", asList = FALSE)
       fCheckNA(restComp, objName = "restComp", asList = FALSE)
     }
-    varType <- sapply(restComp, vectorClass)
-    if (any(varType == "character") | any(varType == "factor")) {
+    varClass <- sapply(restComp, vectorClass)
+    if (any(varClass == "character") | any(varClass == "factor")) {
       if(asList){
         checkMessage <- c(checkMessage, "Error: The restComp data must contain only numeric or binary variables")  
       } else{
@@ -155,13 +155,13 @@ checkRestauraRData <- function(traits = NULL,
     }
     sppComp <- c(sppComp, colnames(restComp))
   }
-  if(!is.null(restGroup)){
+  if(!is.null(restInfo)){
     if(asList){
-      checkMessage <- c(checkMessage, fCheckBasic(restGroup, objName = "restGroup"))
-      checkWarning <- c(checkWarning, fCheckNA(restGroup, objName = "restGroup"))  
+      checkMessage <- c(checkMessage, fCheckBasic(restInfo, objName = "restInfo"))
+      checkWarning <- c(checkWarning, fCheckNA(restInfo, objName = "restInfo"))  
     } else{
-      fCheckBasic(restGroup, objName = "restGroup", asList = FALSE)
-      fCheckNA(restGroup, objName = "restGroup", asList = FALSE)
+      fCheckBasic(restInfo, objName = "restInfo", asList = FALSE)
+      fCheckNA(restInfo, objName = "restInfo", asList = FALSE)
     }
   }
   if(!is.null(reference)){
@@ -172,8 +172,8 @@ checkRestauraRData <- function(traits = NULL,
       fCheckBasic(reference, objName = "reference", asList = FALSE)
       fCheckNA(reference, objName = "reference", asList = FALSE)
     }
-    varType <- sapply(reference, vectorClass)
-    if (any(varType == "character") | any(varType == "factor")) {
+    varClass <- sapply(reference, vectorClass)
+    if (any(varClass == "character") | any(varClass == "factor")) {
       if(asList){
         checkMessage <- c(checkMessage, "Error: The reference data must contain only numeric or binary variables")  
       } else{
@@ -190,8 +190,8 @@ checkRestauraRData <- function(traits = NULL,
       fCheckBasic(supplementary, objName = "supplementary", asList = FALSE)
       fCheckNA(supplementary, objName = "supplementary", asList = FALSE)
     }
-    varType <- sapply(supplementary, vectorClass)
-    if (any(varType == "character") | any(varType == "factor")) {
+    varClass <- sapply(supplementary, vectorClass)
+    if (any(varClass == "character") | any(varClass == "factor")) {
       if(asList){
         checkMessage <- c(checkMessage, "Error: The supplementary data must contain only numeric or binary variables")  
       } else{
@@ -234,23 +234,23 @@ checkRestauraRData <- function(traits = NULL,
   } else{
     sppCooc <- NULL
   }
-  if(!is.null(restRemove)){
+  if(!is.null(restRemoval)){
     if(asList){
-      checkMessage <- c(checkMessage,  fCheckBasic(restRemove, objName = "restRemove"))
-      checkWarning <- c(checkWarning, fCheckNA(restRemove, objName = "restRemove"))
+      checkMessage <- c(checkMessage,  fCheckBasic(restRemoval, objName = "restRemoval"))
+      checkWarning <- c(checkWarning, fCheckNA(restRemoval, objName = "restRemoval"))
     } else{
-      fCheckBasic(restRemove, objName = "restRemove", asList = FALSE)
-      fCheckNA(restRemove, objName = "restRemove", asList = FALSE)
+      fCheckBasic(restRemoval, objName = "restRemoval", asList = FALSE)
+      fCheckNA(restRemoval, objName = "restRemoval", asList = FALSE)
     }
-    varType <- sapply(restRemove, vectorClass)
-    if (any(varType == "character") | any(varType == "factor")) {
+    varClass <- sapply(restRemoval, vectorClass)
+    if (any(varClass == "character") | any(varClass == "factor")) {
       if(asList){
-        checkMessage <- c(checkMessage, "Error: The restRemove data must contain only numeric or binary variables")  
+        checkMessage <- c(checkMessage, "Error: The restRemoval data must contain only numeric or binary variables")  
       } else{
-        stop("The restRemove data must contain only numeric or binary variables", call. = FALSE)
+        stop("The restRemoval data must contain only numeric or binary variables", call. = FALSE)
       }
     }
-    sppComp <- c(sppComp, colnames(restRemove))
+    sppComp <- c(sppComp, colnames(restRemoval))
   }
   if(!is.null(traits)){
     sppComp <- unique(sppComp)
@@ -304,47 +304,47 @@ checkRestauraRData <- function(traits = NULL,
       }
     }
   }
-  # Check if restComp and restRemove are compatible
-  if(!is.null(restRemove)){
+  # Check if restComp and restRemoval are compatible
+  if(!is.null(restRemoval)){
     if(is.null(restComp)){
       if(asList){
-        checkMessage <- c(checkMessage, "Error: When the argument restRemove is not null, the argument restComp must also be non-null")  
+        checkMessage <- c(checkMessage, "Error: When the argument restRemoval is not null, the argument restComp must also be non-null")  
       } else{
-        stop("When the argument restRemove is not null, the argument restComp must also be non-null", call. = FALSE) 
+        stop("When the argument restRemoval is not null, the argument restComp must also be non-null", call. = FALSE) 
       }
     } else{
       sppRestComp <- colnames(restComp)
-      sppRestRemove <- colnames(restRemove)
+      sppRestRemoval <- colnames(restRemoval)
       siteRestComp <- rownames(restComp)
-      siteRestRemove <- rownames(restRemove)
-      matchSppNames <- match(sppRestRemove, sppRestComp)
+      siteRestRemoval <- rownames(restRemoval)
+      matchSppNames <- match(sppRestRemoval, sppRestComp)
       if (sum(is.na(matchSppNames)) > 0) {
         # List difference species
-        diffSpp <- setdiff(sppRestRemove, sppRestComp)
+        diffSpp <- setdiff(sppRestRemoval, sppRestComp)
         nDiffSpp <- length(diffSpp)
         # Return only 10 species names
         if(nDiffSpp>10){
           diffSpp <- c(diffSpp[1:5], "...", diffSpp[(nDiffSpp-4):nDiffSpp])
         }
         if(asList){
-          checkMessage <- c(checkMessage, paste0("Error: The following ", nDiffSpp, " species of restRemove are missing from the restComp data: ", paste0(diffSpp, collapse = "; "), collapse = " "))  
+          checkMessage <- c(checkMessage, paste0("Error: The following ", nDiffSpp, " species of restRemoval are missing from the restComp data: ", paste0(diffSpp, collapse = "; "), collapse = " "))  
         } else{
-          stop(paste0("The following ", nDiffSpp, " species of restRemove are missing from the restComp data: ", paste0(diffSpp, collapse = "; "), collapse = " "), call. = FALSE)
+          stop(paste0("The following ", nDiffSpp, " species of restRemoval are missing from the restComp data: ", paste0(diffSpp, collapse = "; "), collapse = " "), call. = FALSE)
         }
       }
-      matchSiteNames <- match(siteRestRemove, siteRestComp)
+      matchSiteNames <- match(siteRestRemoval, siteRestComp)
       if (sum(is.na(matchSiteNames)) > 0) {
         # List difference sites
-        diffSite <- setdiff(siteRestRemove, siteRestComp)
+        diffSite <- setdiff(siteRestRemoval, siteRestComp)
         nDiffSite <- length(diffSite)
         # Return only 10 species names
         if(nDiffSite>10){
           diffSite <- c(diffSite[1:5], "...", diffSite[(nDiffSite-4):nDiffSite])
         }
         if(asList){
-          checkMessage <- c(checkMessage, paste0("Error: The following ", nDiffSite, " sites of restRemove data are missing from the restComp data: ", paste0(diffSite, collapse = "; "), collapse = " "))  
+          checkMessage <- c(checkMessage, paste0("Error: The following ", nDiffSite, " sites of restRemoval data are missing from the restComp data: ", paste0(diffSite, collapse = "; "), collapse = " "))  
         } else{
-          stop(paste0("The following ", nDiffSite, " sites of restRemove data are missing from the restComp data: ", paste0(diffSite, collapse = "; "), collapse = " "), call. = FALSE)
+          stop(paste0("The following ", nDiffSite, " sites of restRemoval data are missing from the restComp data: ", paste0(diffSite, collapse = "; "), collapse = " "), call. = FALSE)
         }
       }
     }

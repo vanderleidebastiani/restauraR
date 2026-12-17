@@ -9,7 +9,7 @@
 sampleAbundance(
   nRich1,
   nRich2,
-  sPool,
+  nPool,
   nInd1,
   nInd2,
   cvAbund = 1,
@@ -41,7 +41,7 @@ sampleAbundanceGroups(
 
 \item{nRich2}{Maximum species richness to sample.}
 
-\item{sPool}{Total number of species in species pool.}
+\item{nPool}{Total number of species in species pool.}
 
 \item{nInd1}{Minimum number of individuals to draw. Used only in the method "individuals".}
 

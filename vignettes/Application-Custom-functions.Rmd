@@ -63,8 +63,8 @@ set.seed(2025)
 resultsSim <- simulateCommunities(traits = traits, # Species trait data
                                   # Species composition in restoration sites
                                   restComp = restorationSites, 
-                                  it = 1000, # Number of simulations
-                                  rich = c(10, 15), # Species richness constraints
+                                  iterations = 1000, # Number of iterations
+                                  richness = c(10, 15), # Species richness range
                                   # Maximise functional diversity of all traits
                                   maxDiver = c("BT", "SLA", "Height", "Seed"),  
                                   # Constrain communities by bark thickness trait

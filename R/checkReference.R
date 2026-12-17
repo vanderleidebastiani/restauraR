@@ -43,7 +43,7 @@ checkReference <- function(reference, traits, cwm = NULL, cwv = NULL, rao = NULL
   # Create list, simRest class, to use in computeParameters
   x <- list()
   x$simulation$composition <- reference
-  x$simulation$group <- data.frame(NAMES = rownames(reference))
+  x$simulation$info <- data.frame(NAMES = rownames(reference))
   class(x) <- "simRest"
   if(!allInteger){
     maxCom <- matrix(1/nrow(traits), nrow = 1, ncol = nrow(traits)) 
@@ -54,12 +54,12 @@ checkReference <- function(reference, traits, cwm = NULL, cwv = NULL, rao = NULL
   colnames(maxCom) <- rownames(traits)
   resPar <- computeParameters(x, traits = traits, cwm = cwm, cwv = cwv, rao = rao, reference = maxCom, supplementary = supplementary)
   RES$pool$results <- resPar$reference$results
-  RES$pool$summary <- resSummary(traits, props = props)
+  RES$pool$summary <- calcSummary(traits, props = props)
   RES$reference$results <- resPar$simulation$results[ , -1, drop = FALSE]
-  RES$reference$summary <- resSummary(RES$reference$results, props = props)
+  RES$reference$summary <- calcSummary(RES$reference$results, props = props)
   if(!is.null(supplementary)){
     RES$supplementary$results <- resPar$supplementary$results
-    RES$supplementary$summary <- resSummary(RES$supplementary$results, props = props)
+    RES$supplementary$summary <- calcSummary(RES$supplementary$results, props = props)
   }
   class(RES) <- "simRestCheck"
   return(RES)

@@ -137,9 +137,9 @@ set.seed(2025)
 resultsSim <- simulateCommunities(traits = traits, # Species trait data
                                   # Current species composition in restoration sites
                                   restComp = restorationSites, 
-                                  it = 1000, # Number of simulations
-                                  # Species richness constraints, min = 15, max = 20 species
-                                  rich = c(15, 20), 
+                                  iterations = 1000, # Number of iterations
+                                  # Species richness range, min = 15, max = 20 species
+                                  richness = c(15, 20), 
                                   nInd = 250, # Number total of individuals 
                                   method = "individuals") # Sampling method
 ```
@@ -160,8 +160,8 @@ The package implements two complementary approaches to constrain species samplin
 ```{r}
 resultsSim <- simulateCommunities(traits = traits,
                                   restComp = restorationSites,
-                                  it = 1000,
-                                  rich = c(15, 20),
+                                  iterations = 1000,
+                                  richness = c(15, 20),
                                   # Maximise functional diversity of wood density
                                   maxDiver = "WoodDensity", 
                                   # Constrain communities by zoochory dispersal trait
@@ -185,8 +185,8 @@ Unconstrained sampling may result in ecologically unrealistic communities where 
 ```{r}
 resultsSim <- simulateCommunities(traits = traits,
                                   restComp = restorationSites,
-                                  it = 1000,
-                                  rich = c(15, 20),
+                                  iterations = 1000,
+                                  richness = c(15, 20),
                                   maxDiver = "WoodDensity",
                                   constCWM = "Zoochory",
                                   nInd = 250,
@@ -212,15 +212,15 @@ While previous steps applied uniform richness ranges and abundance targets acros
 resultsSim <- simulateCommunities(traits = traits,
                                   restComp = restorationSites,
                                   # Data frame with site-specific restoration targets
-                                  restGroup = restorationInfo, 
-                                  it = 1000,
+                                  restInfo = restorationInfo, 
+                                  iterations = 1000,
                                   # Site-varying richness ranges. Use min/max richness columns 
-                                  #    from restGroup
-                                  rich = c("nSppMin", "nSppMax"), 
+                                  #    from restInfo
+                                  richness = c("nSppMin", "nSppMax"), 
                                   maxDiver = "WoodDensity",
                                   constCWM = "Zoochory",
                                   # Site-varying abundance targets. Use individual counts column 
-                                  #    from restGroup
+                                  #    from restInfo
                                   nInd = "nIndividuals", 
                                   method = "individuals",
                                   prob = "relativeAbundance")
@@ -242,9 +242,9 @@ Some species can not coexist in one site in a way that two species are either po
 ```{r}
 resultsSim <- simulateCommunities(traits = traits,
                                   restComp = restorationSites,
-                                  restGroup = restorationInfo, 
-                                  it = 1000,
-                                  rich = c("nSppMin", "nSppMax"),
+                                  restInfo = restorationInfo, 
+                                  iterations = 1000,
+                                  richness = c("nSppMin", "nSppMax"),
                                   maxDiver = "WoodDensity",
                                   constCWM = "Zoochory",
                                   nInd = "nIndividuals",
@@ -269,9 +269,9 @@ Some restoration projects try to create a succession plan to maximise long-term 
 ```{r}
 resultsSim <- simulateCommunities(traits = traits,
                                   restComp = restorationSites,
-                                  restGroup = restorationInfo, 
-                                  it = 1000,
-                                  rich = c("nSppMin", "nSppMax"),
+                                  restInfo = restorationInfo, 
+                                  iterations = 1000,
+                                  richness = c("nSppMin", "nSppMax"),
                                   maxDiver = "WoodDensity",
                                   constCWM = "Zoochory",
                                   nInd = "nIndividuals",
@@ -279,7 +279,7 @@ resultsSim <- simulateCommunities(traits = traits,
                                   prob = "relativeAbundance",
                                   cooccur = cooccurrenceProb,
                                   # Column in traits defining successional groups
-                                  group = "EcologicalSuccession", 
+                                  sppGroup = "EcologicalSuccession", 
                                   # Richness targets across groups: 20% pioneer, 
                                   #    80% late successional species 
                                   probGroupRich = c("Pioneer" = 0.2, 

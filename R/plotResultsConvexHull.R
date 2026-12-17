@@ -10,7 +10,7 @@ plotResultsConvexHull <- function(x, parameters, traits, showReference = TRUE, s
   }
   # Check parameters
   if (length(parameters) != 2) {
-    stop("The argument parameters must be length of 2")
+    stop("The argument parameters must be of length 2")
   }
   xvar <- parameters[1]
   yvar <- parameters[2]
@@ -24,14 +24,14 @@ plotResultsConvexHull <- function(x, parameters, traits, showReference = TRUE, s
     sppRef <- NULL
   }
   if(showSupplementary && !is.null(x$supplementary)){
-    sppSuple <- colSums(x$supplementary$composition)
-    sppSuple <- names(sppSuple)[sppSuple>0]
+    sppSupple <- colSums(x$supplementary$composition)
+    sppSupple <- names(sppSupple)[sppSupple>0]
   } else{
-    sppSuple <- NULL
+    sppSupple <- NULL
   }
   # Check names
-  traitNames <- colnames(traits)
-  if(!inherits(parameters, "character") || !all(parameters %in% traitNames)){
+  traitsNames <- colnames(traits)
+  if(!inherits(parameters, "character") || !all(parameters %in% traitsNames)){
     stop("The parameters argument must be a character vector specifying column names from the traits")
   }
   if(length(sppSim) < 3){
@@ -49,14 +49,14 @@ plotResultsConvexHull <- function(x, parameters, traits, showReference = TRUE, s
     dataPlotRef$Legend <- "Reference"
     dataPlot <- rbind.data.frame(dataPlot, dataPlotRef)
   } 
-  if(!is.null(sppSuple)){
-    if(length(sppSuple) < 3){
+  if(!is.null(sppSupple)){
+    if(length(sppSupple) < 3){
       stop("Convex hull requires at least 3 species in supplementary composition")
     }
-    chullSuple <- grDevices::chull(traits[sppSuple, parameters, drop = FALSE])
-    dataPlotSuple <- traits[sppSuple[chullSuple], , drop = FALSE]
-    dataPlotSuple$Legend <- "Supplementary"
-    dataPlot <- rbind.data.frame(dataPlot, dataPlotSuple)
+    chullSupple <- grDevices::chull(traits[sppSupple, parameters, drop = FALSE])
+    dataPlotSupple <- traits[sppSupple[chullSupple], , drop = FALSE]
+    dataPlotSupple$Legend <- "Supplementary"
+    dataPlot <- rbind.data.frame(dataPlot, dataPlotSupple)
   }
   dataPlot$Legend <- factor(dataPlot$Legend, levels = c("Simulation", "Reference", "Supplementary"))
   traits <- data.frame(Species = rownames(traits), traits)

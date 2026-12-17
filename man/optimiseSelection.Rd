@@ -17,7 +17,7 @@ optimiseSelection(
 )
 }
 \arguments{
-\item{x}{A object of class "simRestSelect" to perform the optimisation.}
+\item{x}{An object of class "simRestSelect" to perform the optimisation.}
 
 \item{siteGroup}{Character vector specifying a parameter name to define simulation site groups.}
 
@@ -37,9 +37,9 @@ optimiseSelection(
 A list (class "simRestSelect") with the elements:
 \item{call}{The arguments used.}
 \item{selection$composition}{A matrix with species composition for selected communities.}
-\item{selection$group}{A data frame with complementary information for selected sites.}
-\item{selection$baseline}{A matrix with with baseline species composition for simulated communities (contains all zeros when restComp is not provided.)}
-\item{selection$remove}{A matrix with with species removed for simulated communities (contains all zeros when restComp is not provided.)}
+\item{selection$info}{A data frame with complementary information for selected sites.}
+\item{selection$baseline}{A matrix with baseline species composition for simulated communities (contains all zeros when restComp is not provided.)}
+\item{selection$removal}{A matrix with species removed for simulated communities (contains all zeros when restComp is not provided.)}
 \item{selection$results}{A data frame with calculated parameters in each selected community.}
 \item{selection$multifunctionality}{A data frame with binary multifunctionality tests.}
 \item{selection$thresholds}{A vector with the count of selected communities at each threshold. When simulations are merged, it is not shown.}
@@ -63,8 +63,8 @@ scenario <- simulateCommunities(traits = cerrado$traits,
                                 restComp = cerrado$restoration,
                                 maxDiver = c("SLA", "Height", "Seed"),
                                 constCWM = "BT",
-                                rich = c(10, 15),
-                                it = 100)
+                                richness = c(10, 15),
+                                iterations = 100)
 scenario
 # Compute functional parameters
 scenario <- computeParameters(x = scenario,
@@ -75,7 +75,7 @@ scenario <- computeParameters(x = scenario,
 scenario
 # Compute multifunctionality
 scenario <- computeMultifunctionality(scenario,
-                                      tests = c("CWM_BT > 5.9",
+                                      logicTest = c("CWM_BT > 5.9",
                                                 "rao > 0.2"))
 scenario
 # Select communities - Priority selection

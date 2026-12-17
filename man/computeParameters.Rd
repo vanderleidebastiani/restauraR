@@ -11,12 +11,12 @@
 computeParameters(
   x,
   traits,
-  ava = NULL,
+  sppAvailable = NULL,
   cwm = NULL,
   cwv = NULL,
   rao = NULL,
   cost = NULL,
-  dens = NULL,
+  plantingDensity = NULL,
   traitsFUN = NULL,
   FUN = NULL,
   dissimilarity = NULL,
@@ -25,7 +25,7 @@ computeParameters(
   ...
 )
 
-computeMultifunctionality(x, tests)
+computeMultifunctionality(x, logicTest)
 
 standardiseParameters(
   x,
@@ -36,27 +36,27 @@ standardiseParameters(
 )
 }
 \arguments{
-\item{x}{A object of class "simRest" or "simRestSelect" to perform communities parameters.}
+\item{x}{An object of class "simRest" or "simRestSelect" to perform communities parameters.}
 
 \item{traits}{Data frame or matrix with species traits. Traits as columns and species as rows.}
 
-\item{ava}{Character vector specifying the trait name that indicates the availability of species in traits data (binary: 1 = available, 0 = unavailable).}
+\item{sppAvailable}{Character vector specifying the trait name that indicates the availability of species in traits data (binary: 1 = available, 0 = unavailable).}
 
-\item{cwm}{Character vector specifying traits names to calculate Community Weighted Mean (CWM). One CWM is calculated for each trait.}
+\item{cwm}{Character vector specifying trait names to calculate Community Weighted Mean (CWM). One CWM is calculated for each trait.}
 
-\item{cwv}{Character vector specifying traits names to calculate Community Weighted Variance (CWV). One CWV is calculated for each trait.}
+\item{cwv}{Character vector specifying trait names to calculate Community Weighted Variance (CWV). One CWV is calculated for each trait.}
 
 \item{rao}{Character vector specifying trait names to calculate Rao's Quadratic Entropy, or distance matrix (class dist). This argument can be a list to calculate multiple Rao indices using different trait sets or species distance matrices.}
 
-\item{cost}{Character vector specifying traits names containing cost per individual for restoration cost estimation.}
+\item{cost}{Character vector specifying trait names containing cost per individual for restoration cost estimation.}
 
-\item{dens}{Character vector specifying traits names containing species planting density information for cost calculations. Used only in the method "proportions".}
+\item{plantingDensity}{Character vector specifying trait names containing species planting density information for cost calculations. Used only in the method "proportions".}
 
 \item{traitsFUN}{A character vector of trait names to be used in the custom analysis (FUN argument).}
 
 \item{FUN}{A function object to perform the custom analysis.}
 
-\item{dissimilarity}{Character vector specifying traits names to calculate dissimilarity with reference sites, or distance matrix (class dist).}
+\item{dissimilarity}{Character vector specifying trait names to calculate dissimilarity with reference sites, or distance matrix (class dist).}
 
 \item{reference}{Matrix with species composition in the reference sites. NAs not accepted. (default reference = NULL)}
 
@@ -64,23 +64,21 @@ standardiseParameters(
 
 \item{...}{Other arguments passed to the custom analysis (FUN argument).}
 
-\item{tests}{Character vector of logical tests for multifunctionality assessment.}
+\item{logicTest}{Character vector of logical tests for multifunctionality assessment or to extract the mean value of the threshold method.}
 
 \item{parameters}{Character vector of parameters names to standardised.}
 
 \item{method}{Standardisation method, "max", "standardise" or "threshold".}
 
 \item{createNew}{Logical indicating whether standardised parameters are saved in new columns (default createNew = FALSE).}
-
-\item{logicTest}{Character vector of logical tests used to extract the mean value of the threshold method. See details. (default logic Test = NULL).}
 }
 \value{
 A list (class "simRest" or "simRestSelect") with the elements:
 \item{call}{The arguments used.}
 \item{simulation$composition}{A matrix with species composition for simulated communities.}
-\item{simulation$group}{A data frame with complementary information for restoration sites.}
+\item{simulation$info}{A data frame with complementary information for restoration sites.}
 \item{simulation$baseline}{A matrix with baseline species composition for simulated communities (contains all zeros when restComp is not provided.)}
-\item{simulation$remove}{A matrix with with species removed for simulated communities (contains all zeros when restComp is not provided.)}
+\item{simulation$removal}{A matrix with species removed for simulated communities (contains all zeros when restComp is not provided.)}
 \item{simulation$results}{A data frame with calculated parameters in each simulated community.}
 \item{simulation$multifunctionality}{A data frame with binary multifunctionality tests.}
 \item{reference$composition}{A matrix with species composition for reference sites}
@@ -117,20 +115,20 @@ data("cerrado")
 head(cerrado$traits)
 # Simulation
 scenario <- simulateCommunities(traits = cerrado$traits,
-                         ava = "Available",
+                         sppAvailable = "Available",
                          maxDiver = c("SLA", "Height", "Seed"),
                          constCWM = "BT",
-                         rich = c(10, 15),
-                         it = 100)
+                         richness = c(10, 15),
+                         iterations = 100)
 scenario
 # Compute functional parameters
 scenario <- computeParameters(x = scenario,
                               traits = cerrado$traits,
-                              ava = "Available",
+                              sppAvailable = "Available",
                               cwm = "BT",
                               rao = c("SLA", "Height", "Seed"),
                               cost = "Cost",
-                              dens = "Density",
+                              plantingDensity = "Density",
                               dissimilarity = c("SLA", "Height", "Seed"),
                               reference = cerrado$reference)
 scenario
@@ -141,7 +139,7 @@ scenario <- standardiseParameters(x = scenario,
 scenario
 # Compute multifunctionality
 scenario <- computeMultifunctionality(x = scenario,
-                                 tests = c("CWM_BT > 5.9",
+                                 logicTest = c("CWM_BT > 5.9",
                                            "rao > 0.2"))
 scenario
 }

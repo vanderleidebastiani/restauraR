@@ -3,7 +3,7 @@
 \encoding{UTF-8}
 \name{paletteRestauraR}
 \alias{paletteRestauraR}
-\title{Internal function. A custom palette to use in plots}
+\title{Internal function to return a custom palette for plots}
 \usage{
 paletteRestauraR()
 }
@@ -11,7 +11,7 @@ paletteRestauraR()
 A character vector with default palette.
 }
 \description{
-Internal function. A custom palette to use in plots
+Internal function to return a custom palette for plots
 }
 \seealso{
 \code{\link{simulateCommunities}}

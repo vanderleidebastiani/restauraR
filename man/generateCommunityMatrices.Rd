@@ -7,10 +7,10 @@
 \usage{
 generateCommunityMatrices(
   traits,
-  ava,
-  und,
-  it,
-  rich,
+  sppAvailable,
+  sppUndesired,
+  iterations,
+  richness,
   maxDiver,
   constCWM,
   phi,
@@ -20,7 +20,7 @@ generateCommunityMatrices(
   method,
   cooccur,
   minAbund,
-  group,
+  sppGroup,
   probGroupRich,
   probGroupAbund,
   progressbar,
@@ -31,13 +31,13 @@ generateCommunityMatrices(
 \arguments{
 \item{traits}{Data frame or matrix with species traits. Traits as columns and species as rows.}
 
-\item{ava}{Character vector specifying the trait name that indicates the availability of species in traits data (binary: 1 = available, 0 = unavailable).}
+\item{sppAvailable}{Character vector specifying the trait name that indicates the availability of species in traits data (binary: 1 = available, 0 = unavailable).}
 
-\item{und}{Character vector specifying the trait name that indicates undesired species in traits data (binary: 1 = undesired, 0 = desired).}
+\item{sppUndesired}{Character vector specifying the trait name that indicates undesired species in traits data (binary: 1 = undesired, 0 = desired).}
 
-\item{it}{Number of iterations (communities) to generate.}
+\item{iterations}{Number of iterations (communities) to generate.}
 
-\item{rich}{Numeric vector of length 2 specifying the richness range in each community.}
+\item{richness}{Numeric vector of length 2 specifying the richness range in each community.}
 
 \item{maxDiver}{Character vector specifying trait names to functional diversity optimisation (Rao Quadratic Entropy), or distance matrix (object of class "dist").}
 
@@ -57,11 +57,11 @@ generateCommunityMatrices(
 
 \item{minAbund}{Minimal abundance or proportion threshold to maintain for each species in simulated communities.}
 
-\item{group}{Character vector specifying the trait name that indicates the group to which the species belongs.}
+\item{sppGroup}{Character vector specifying the trait name that indicates the group to which the species belongs.}
 
-\item{probGroupRich}{Numeric vector of probabilities to draw species richness in each group.}
+\item{probGroupRich}{Numeric vector of probabilities to draw species richness in each species group.}
 
-\item{probGroupAbund}{Numeric vector of probabilities to draw individuals or relative abundances in each group.}
+\item{probGroupAbund}{Numeric vector of probabilities to draw individuals or relative abundances in each species group.}
 
 \item{progressbar}{An object of class txtProgressBar.}
 

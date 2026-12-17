@@ -3,7 +3,7 @@
 #' @importFrom stats rlnorm rmultinom
 #' @param nRich1 Minimum species richness to sample.
 #' @param nRich2 Maximum species richness to sample.
-#' @param sPool Total number of species in species pool.
+#' @param nPool Total number of species in species pool.
 #' @param nInd1 Minimum number of individuals to draw. Used only in the method "individuals".
 #' @param nInd2 Maximum number of individuals to draw. Used only in the method "individuals".
 #' @param cvAbund Coefficient of variation (cv) of the relative abundances in the species pool. Used only in the method "individuals".
@@ -19,7 +19,7 @@
 #' @author See \code{\link{restauraR-package}}.
 #' @seealso \code{\link{simulateCommunities}}, \code{\link{generateCommunityMatrices}}
 #' @keywords InternalFunction
-sampleAbundance <- function(nRich1, nRich2, sPool, nInd1, nInd2, cvAbund = 1, prob = NULL, returnProp = FALSE, method = "proportions", cooccur = NULL, minAbund = NULL){
+sampleAbundance <- function(nRich1, nRich2, nPool, nInd1, nInd2, cvAbund = 1, prob = NULL, returnProp = FALSE, method = "proportions", cooccur = NULL, minAbund = NULL){
   METHOD <- c("proportions", "individuals")
   method <- pmatch(method, METHOD)
 	# Richness vector
@@ -37,29 +37,29 @@ sampleAbundance <- function(nRich1, nRich2, sPool, nInd1, nInd2, cvAbund = 1, pr
 	# If cooccur is provided
 	if(!is.null(cooccur)){
 	  # Sample a reference species
-	  refSpp <- sample.int(sPool, 1)
+	  refSpp <- sample.int(nPool, 1)
 	  # Co-occurrence probabilities
 	  probOcorr <- cooccur[refSpp,]
 	  # Species occurrence
-	  ocor <- rep(0, sPool)
+	  ocor <- rep(0, nPool)
 	  # Put reference species in occurrence vector
 	  ocor[refSpp] <- 1
 	  # If have enough species to sample
 	  if(sum(probOcorr>0)>=(nSppi-1)){
-	    sampledOcor <- sample(seq.int(sPool), nSppi-1, prob = probOcorr)
+	    sampledOcor <- sample(seq.int(nPool), nSppi-1, prob = probOcorr)
 	  } else{
 	    # If all null (zero)
 	    if(sum(probOcorr>0) == 0){
 	      sampledOcor <- NULL
 	    } else{
-	      sampledOcor <- sample(seq.int(sPool), sum(probOcorr>0), prob = probOcorr)
+	      sampledOcor <- sample(seq.int(nPool), sum(probOcorr>0), prob = probOcorr)
 	    }
 	  }
 	  # Put sampled species in occurrence vector
 	  ocor[sampledOcor] <- 1
 	} else{
 	  # Sample species occurrence 
-	  ocor <- sample(c(rep(1, nSppi), rep(0, sPool - nSppi)))  
+	  ocor <- sample(c(rep(1, nSppi), rep(0, nPool - nSppi)))  
 	}
 	# Abundance vector
 	abund <- ocor

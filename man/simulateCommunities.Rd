@@ -13,11 +13,11 @@
 simulateCommunities(
   traits,
   restComp = NULL,
-  restGroup = NULL,
-  ava = NULL,
-  und = NULL,
-  it = 1000,
-  rich,
+  restInfo = NULL,
+  sppAvailable = NULL,
+  sppUndesired = NULL,
+  iterations = 1000,
+  richness,
   maxDiver = NULL,
   constCWM = NULL,
   prob = NULL,
@@ -27,9 +27,9 @@ simulateCommunities(
   prefix = NULL,
   method = "proportions",
   cooccur = NULL,
-  restRemove = NULL,
+  restRemoval = NULL,
   minAbund = NULL,
-  group = NULL,
+  sppGroup = NULL,
   probGroupRich = NULL,
   probGroupAbund = NULL,
   progressbar = FALSE
@@ -48,15 +48,15 @@ mergeSimulations(...)
 
 \item{restComp}{Matrix with species composition for restoration sites. NAs not accepted.}
 
-\item{restGroup}{Data frame or matrix with complementary site-specific information for restoration sites.}
+\item{restInfo}{Data frame or matrix with complementary site-specific information for restoration sites.}
 
-\item{ava}{Character vector specifying the trait name that indicates the availability of species in traits data (binary: 1 = available, 0 = unavailable).}
+\item{sppAvailable}{Character vector specifying the trait name that indicates the availability of species in traits data (binary: 1 = available, 0 = unavailable).}
 
-\item{und}{Character vector specifying the trait name that indicates undesired species in traits data (binary: 1 = undesired, 0 = desired).}
+\item{sppUndesired}{Character vector specifying the trait name that indicates undesired species in traits data (binary: 1 = undesired, 0 = desired).}
 
-\item{it}{Number of iterations (communities) to generate.}
+\item{iterations}{Number of iterations (communities) to generate.}
 
-\item{rich}{Numeric vector specifying the richness range in each community, or a character vector specifying the restGroup columns that indicate the richness range within site-specific restoration targets.}
+\item{richness}{Numeric vector specifying the richness range in each community, or a character vector specifying the restInfo columns that indicate the richness range within site-specific restoration targets.}
 
 \item{maxDiver}{Character vector specifying trait names to functional diversity optimisation (Rao Quadratic Entropy), or distance matrix (object of class "dist").}
 
@@ -66,7 +66,7 @@ mergeSimulations(...)
 
 \item{phi}{Numeric parameter bounded between 0 and 1 that weights the relative importance of either quadratic entropy or entropy.}
 
-\item{nInd}{Numeric vector with the number of individuals to draw, or a character vector specifying the restGroup column that indicates the number of individuals to draw within site-specific restoration targets. Used only in the method "individuals".}
+\item{nInd}{Numeric vector with the number of individuals to draw, or a character vector specifying the restInfo column that indicates the number of individuals to draw within site-specific restoration targets. Used only in the method "individuals".}
 
 \item{cvAbund}{Coefficient of variation (cv) of the relative abundances in the species pool. Used only in the method "individuals".}
 
@@ -76,15 +76,15 @@ mergeSimulations(...)
 
 \item{cooccur}{Matrix with co-occurrence probabilities between species to constrain ecological assembly patterns.}
 
-\item{restRemove}{Matrix with species proportion to remove in restoration sites.}
+\item{restRemoval}{Matrix with species proportion to remove in restoration sites.}
 
 \item{minAbund}{Minimal abundance or proportion threshold to maintain for each species in simulated communities.}
 
-\item{group}{Character vector specifying the trait name that indicates the group to which the species belongs.}
+\item{sppGroup}{Character vector specifying the trait name that indicates the group to which the species belongs.}
 
-\item{probGroupRich}{Numeric vector of probabilities to draw species richness in each group.}
+\item{probGroupRich}{Numeric vector of probabilities to draw species richness in each species group.}
 
-\item{probGroupAbund}{Numeric vector of probabilities to draw individuals or relative abundances in each group.}
+\item{probGroupAbund}{Numeric vector of probabilities to draw individuals or relative abundances in each species group.}
 
 \item{progressbar}{Logical argument to specify if display a progress bar on the R console (Default progressbar = FALSE).}
 
@@ -98,9 +98,9 @@ mergeSimulations(...)
 A list (class "simRest") with the elements:
 \item{call}{The arguments used.}
 \item{simulation$composition}{A matrix with species composition for simulated communities.}
-\item{simulation$group}{A data frame with complementary information for restoration sites.}
-\item{simulation$baseline}{A matrix with with baseline species composition for simulated communities (contains all zeros when restComp is not provided.)}
-\item{simulation$remove}{A matrix with with species removed for simulated communities (contains all zeros when restComp is not provided.)}
+\item{simulation$info}{A data frame with complementary information for restoration sites.}
+\item{simulation$baseline}{A matrix with baseline species composition for simulated communities (contains all zeros when restComp is not provided.)}
+\item{simulation$removal}{A matrix with species removed for simulated communities (contains all zeros when restComp is not provided.)}
 \item{reference$composition}{A matrix with species composition for reference sites}
 \item{supplementary$composition}{A matrix with species composition for supplementary sites.}
 }
@@ -123,7 +123,7 @@ The basic workflow includes:
   \item Views, extract and save the results (\code{viewResults}, \code{explorePlot}, \code{extractResults}).
 }
 
-Note that (\code{simulateCommunities}) returns communities without calculated functional parameters. Use (\code{computeParameters}) to calculate CWM, Rao's, etc., before selection.
+Note that \code{simulateCommunities} returns communities without calculated functional parameters. Use \code{computeParameters} to calculate CWM, Rao's, etc., before selection.
 
 \strong{Traits and additional species information}
 
@@ -135,7 +135,7 @@ The species assemblages are generated in the \code{simulateCommunities} function
 
 The sampling of species can be performed completely at random or select species based on functional traits or a desired trait profile. If the `maxDiver` argument is specified, species selections optimise the functional diversity of a specific set of traits. Simultaneously, the `constCWM` argument can constrain the community-weighted mean trait values across the full range of each trait enabling local maximization of functional diversity within the specified community-weighted mean constraints. 
 
-To obtain a high number of restoration solutions, all runs of the \code{simulateCommunities} function return a set of simulated communities with random species distribution, and composition based on rules set with `maxDiver` and `constCWM` arguments. Furthermore, if the species available is informed in the `ava` argument, the sample of species compositions is performed also with only available species on the market. Thus, the function returns a wide range of variability in composition to posterior selection, including compositions with available and not available species in the market.
+To obtain a high number of restoration solutions, all runs of the \code{simulateCommunities} function return a set of simulated communities with random species distribution, and composition based on rules set with `maxDiver` and `constCWM` arguments. Furthermore, if the species available is informed in the `sppAvailable` argument, the sample of species compositions is performed also with only available species on the market. Thus, the function returns a wide range of variability in composition to posterior selection, including compositions with available and not available species in the market.
 
 Local species abundances or proportions can be simulated using two main strategies, depending on the chosen method. For `method = "proportions"`, a log‑normal is drawn (with mean equal to zero and standard deviation equal to 1 on the log scale) and then scaled to sum to 1. For `method = "individuals"`, a log‑normal distribution is drawn and then used to define the multinomial probabilities for allocating individuals among species. The implementation follows a simplified version of the abundance simulation approach used in the `mobsim` package. Thus, the log-normal distribution is used, with the expected abundance defined by the mean number of individuals per species. The log-normal distribution is parameterised by the coefficient of variation (CV). Therefore, the given coefficient of variation argument defines the spread of species abundance, which is negatively correlated to the evenness of species distribution. Alternatively, when the `prob` argument is given, the probabilities of drawing individuals for each species are specified directly in the multinomial sampling. 
 
@@ -145,7 +145,7 @@ When using the coefficient of variation option, the probabilities are calculated
 \deqn{\sigma = \sqrt{\log\left(\frac{\text{sd}^2}{\bar{\text{x}}^2} + 1\right)}}
 \deqn{\mu = \log(\bar{\text{x}}) - \frac{\sigma^2}{2}}
 
-Furthermore, if the `cooccur` argument is supplied, the co‑occurrence matrix is used to constrain species co‑occurrence in the sampling process. Finally, when the `group` argument is given, richness and/or abundances can be split among groups according to specifications in the `probGroupRich` and `probGroupAbund` arguments. When using a co‑occurrence matrix or splitting richness among groups, the actual species richness in a simulated community may fall below the specified range if the co‑occurrence probabilities are too restrictive or if some groups have too few species.
+Furthermore, if the `cooccur` argument is supplied, the co‑occurrence matrix is used to constrain species co‑occurrence in the sampling process. Finally, when the `sppGroup` argument is given, richness and/or abundances can be split among species groups according to specifications in the `probGroupRich` and `probGroupAbund` arguments. When using a co‑occurrence matrix or splitting richness among groups, the actual species richness in a simulated community may fall below the specified range if the co‑occurrence probabilities are too restrictive or if some groups have too few species.
 
 As a post-processing step, if `minAbund` is supplied, the abundances are recursively adjusted by removing individuals or proportions from species above the threshold. The readjustment may reduce total abundance to the minimum if the minimum is too high relative to the total.
 
@@ -155,9 +155,9 @@ The framework returns a community matrix indicating the composition of individua
 
 After the initial step of species composition simulation, several functional parameters can be calculated for each community. In the restauraR package, this step is mandatory, given that those parameters are used to select a subset of simulated communities that fit the restoration target. Parameters such as species richness, Functional Diversity (FD), Community Weighted Means (CWM), the average functional dissimilarity between each simulated community, and restoration cost can be calculated. In general, those function parameters are used as a proxy for ecosystem functions relevant to the restoration under evaluation. The functions \code{computeParameters} and \code{computeMultifunctionality} can be used in this step. 
 
-The function \code{computeParameters} is mandatory and computes basic parameters: richness, Community Weighted Mean, Community Weighted Variance, Rao’s Quadratic Entropy and functional dissimilarity. The user must define which traits will be used to calculate each metric. Additionally, if species cost per individual and planting density information are provided, restoration costs are estimated. When the availability of species is specified, the function counts species unavailable in each community. Furthermore, it is optional to compute functional dissimilarity between selected communities and reference sites. Functional dissimilarity is a pair-wise metric between each selected community and each reference site. If you have more than one reference site, functional dissimilarity will be the average dissimilarity between each selected community and the reference sites. Functional dissimilarity is calculated with the function discomQE from the package adiv using the default formula “QE”. Therefore, it corresponds to the Rao’s dissimilarity between communities. 
+The function \code{computeParameters} is mandatory and computes basic parameters: richness, Community Weighted Mean, Community Weighted Variance, Rao’s Quadratic Entropy and functional dissimilarity. The user must define which traits will be used to calculate each metric. Additionally, if species cost per individual and planting density information are provided, restoration costs are estimated. When the availability of species is specified, the function counts species unavailable in each community. Furthermore, it is optional to compute functional dissimilarity between selected communities and reference sites. Functional dissimilarity is a pair-wise metric between each selected community and each reference site. If you have more than one reference site, functional dissimilarity will be the average dissimilarity between each selected community and the reference sites. Functional dissimilarity is calculated with the function discomQE from the package adiv using the default formula “QE”, corresponding to Rao's dissimilarity between communities. 
 
-The function \code{standardiseParameters} allows the standardisation of the calculated parameters. Two methods are available: "max", which divides the values by the maximum, and "standardise", which scales the calculated parameters to zero mean and unit variance. For example, the "max" method is useful to scale dissimilarity results by scaling the values in ranges from 0 (no dissimilarity) to 1 (maximum dissimilarity).
+The function \code{standardiseParameters} allows the standardisation of the calculated parameters. Three methods are available: "max", which divides the values by the marginal maximum, "standardise", which scales the calculated parameters to zero mean and unit variance and "threshold", which scales the parameters using as the mean the threshold value. For example, the "max" method is useful to scale dissimilarity results by scaling the values in ranges from 0 (no dissimilarity) to 1 (maximum dissimilarity).
 
 The function \code{computeMultifunctionality} is optional and computes the matrix of multifunctionality and alpha multifunctionality. See the multifunctionality topic below.
 
@@ -203,33 +203,33 @@ The restauraR package includes functions to merge result sets from different ope
 
 The function \code{mergeSimulations} concatenates simulated communities generated under different scenarios. For example, some restoration sites can be generated from empty communities, while in another scenario, the species composition can be generated based on established communities. Thus, both scenarios can be concatenated for subsequent steps, such as parameter calculations. 
 
-The function \code{mergeSelection} concatenates different selection procedures. For example, if restoration sites have diverse desired restoration targets, the selection can be performed in distinct steps and then concatenated.
+The function \code{mergeSelections} concatenates different selection procedures. For example, if restoration sites have diverse desired restoration targets, the selection can be performed in distinct steps and then concatenated.
 
 \strong{Multi-site approach}
 
 Selecting communities based solely on the local community may not be optimal for restoration planning across a landscape. The \code{optimiseSelection} function optimises the selection of simulated communities based on ecological indices calculated across multiple sites. The function generates all unique combinations of one simulated community per restoration site and calculates multi-site indices for each combination. Then, the selection of the simulated solutions can be performed on these multisite indices. 
 
-Two sets of indices are available: those derived from the multifunctionality matrix and those derived from species composition. The indices derived from the multifunctionality matrix include the landscape multifunctionality index, which represents the overall restoration success across the entire landscape; the beta multifunctionality index, which is calculated as Rao's quadratic entropy on the multifunctionality matrix, quantifying functional diversity among sites; and the average number of restored functions per site. The indices derived from species composition are calculates Rao's quadratic entropy, either with or without considering species dissimilarities, and include total diversity across all samples, average Alpha and Beta diversity among-community diversity, and Fst, which can be interpreted as local species identity excess. These species composition indices are calculated using a modified version of the raoD function from the picante package.
+Two sets of indices are available: those derived from the multifunctionality matrix and those derived from species composition. The indices derived from the multifunctionality matrix include the landscape multifunctionality index, which represents the overall restoration success across the entire landscape; the beta multifunctionality index, which is calculated as Rao's quadratic entropy on the multifunctionality matrix, quantifying functional diversity among sites; and the average number of restored functions per site. The indices derived from species composition are calculated as Rao's quadratic entropy, either with or without considering species dissimilarities, and include total diversity across all samples, average Alpha and Beta diversity among-community diversity, and Fst, which can be interpreted as local species identity excess. These species composition indices are calculated using a modified version of the raoD function from the picante package.
 }
 \examples{
 data("cerrado")
 head(cerrado$traits)
 # Restoration new sites
 scenarioA <- simulateCommunities(traits = cerrado$traits,
-                         ava = "Available",
+                         sppAvailable = "Available",
                          maxDiver = c("SLA", "Height", "Seed"),
                          constCWM = "BT",
-                         rich = c(10, 15),
-                         it = 100)
+                         richness = c(10, 15),
+                         iterations = 100)
 scenarioA
 # Restoration existing sites
 scenarioB <- simulateCommunities(traits = cerrado$traits, 
                                  restComp = cerrado$restoration, 
-                                 ava = "Available", 
+                                 sppAvailable = "Available", 
                                  maxDiver = c("SLA", "Height", "Seed"), 
                                  constCWM = "BT",
-                                 rich = c(10, 15), 
-                                 it = 100)
+                                 richness = c(10, 15), 
+                                 iterations = 100)
 scenarioB
 # Merge all scenarios
 allScenarios <- mergeSimulations(scenarioA, scenarioB)

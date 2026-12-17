@@ -3,21 +3,21 @@
 #' @encoding UTF-8
 #' @keywords MainFunction
 #' @export
-explorePlot <- function(p, selectable = FALSE, maxChar = 10, ...) {
+explorePlot <- function(x, selectable = FALSE, maxChar = 10, ...) {
   # If the plot is an upset plot, limit the x-axis labels
-  if(!is.null(attr(p, "isUpset"))){
-    pTemp <- plotly::ggplotly(p, ...)
+  if(!is.null(attr(x, "isUpset"))){
+    pTemp <- plotly::ggplotly(x, ...)
     xText <- pTemp$x$layout$xaxis$ticktext
     if(!is.null(xText) && any(nchar(xText) > maxChar)){
       pTemp$x$layout$xaxis$ticktext <- ifelse(nchar(xText) > maxChar, paste0(substr(xText, 1, maxChar - 1), "\u2026"), xText)
       pTemp <- plotly::layout(pTemp, boxmode = "group", xaxis = list(tickangle = -90))
     } else{
-      pTemp <- plotly::layout(p, boxmode = "group")
+      pTemp <- plotly::layout(pTemp, boxmode = "group")
     }
   } else{
-    pTemp <- plotly::layout(plotly::ggplotly(p, ...), boxmode = "group")
+    pTemp <- plotly::layout(plotly::ggplotly(x, ...), boxmode = "group")
   }
-  if(selectable && !is.null(attr(p, "isSelectable"))){
+  if(selectable && !is.null(attr(x, "isSelectable"))){
     pTemp <-htmlwidgets::onRender(pTemp, jsCode = "
     function(el, x) {
       // el = widget container; x = object containing the plotly data

@@ -15,7 +15,7 @@ standardiseParameters <- function(x, parameters = NULL, method = c("max", "stand
     stop("Only one method can be specified")
   }
   if (is.na(stmethod)) {
-    stop("Invalid method. Choose either max or standardise")
+    stop("Invalid method. Choose either max, standardise or threshold")
   }
   if(inherits(x, "simRest")){
     simulationSlot <- TRUE # save in simulation slot

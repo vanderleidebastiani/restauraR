@@ -30,7 +30,7 @@ plotResultsRidges <- function(x, parameters, showReference = TRUE, showSupplemen
     ref <- extractParameters(x, parameters, showReference = TRUE, showSupplementary = FALSE, showSimulation = FALSE)
   }
   if(showSupplementary){
-    suple <- extractParameters(x, parameters, showSupplementary = TRUE, showReference = FALSE, showSimulation = FALSE)
+    supple <- extractParameters(x, parameters, showSupplementary = TRUE, showReference = FALSE, showSimulation = FALSE)
   }
   p <- ggplot2::ggplot() +
     ggplot2::aes(x = .data[[parameters]], y = .data[["Site"]]) +
@@ -46,7 +46,7 @@ plotResultsRidges <- function(x, parameters, showReference = TRUE, showSupplemen
     }
     if(showSupplementary){
       p <- p +
-        ggplot2::geom_rug(data = suple, mapping = ggplot2::aes(x = .data[[parameters]], col = "Supplementary"), linewidth = 1.2, inherit.aes = FALSE)
+        ggplot2::geom_rug(data = supple, mapping = ggplot2::aes(x = .data[[parameters]], col = "Supplementary"), linewidth = 1.2, inherit.aes = FALSE)
     }
     p <- p +
       ggplot2::scale_colour_manual(values = pal) +

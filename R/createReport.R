@@ -75,7 +75,7 @@ createReport <- function(x, props = NULL){
                     units = "in",
                     dpi = 300)
     # Include summary table
-    dfSummary <- t(resSummary(x[, varName], props = props))
+    dfSummary <- t(calcSummary(x[, varName], props = props))
     dfSummary <- as.data.frame(dfSummary)
     cat(tableHTML::add_css_table(tableHTML::tableHTML(dfSummary, rownames = FALSE, round = 3), css = list('text-align', 'center')), file = htmlFile, append = TRUE)
     # Include plot

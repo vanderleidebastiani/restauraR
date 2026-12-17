@@ -3,17 +3,17 @@
 \encoding{UTF-8}
 \name{checkRestauraRData}
 \alias{checkRestauraRData}
-\title{Internal function to data validation for restauraR package inputs}
+\title{Internal function for data validation of restauraR package inputs}
 \usage{
 checkRestauraRData(
   traits = NULL,
   restComp = NULL,
-  restGroup = NULL,
+  restInfo = NULL,
   reference = NULL,
   supplementary = NULL,
   sppDist = NULL,
   cooccur = NULL,
-  restRemove = NULL,
+  restRemoval = NULL,
   asList = TRUE
 )
 }
@@ -22,7 +22,7 @@ checkRestauraRData(
 
 \item{restComp}{Community matrix with species composition in the restoration sites. NAs not accepted.}
 
-\item{restGroup}{Data frame or matrix with complementary information for restoration sites.}
+\item{restInfo}{Data frame or matrix with complementary information for restoration sites.}
 
 \item{reference}{Community matrix with species composition in the reference sites.}
 
@@ -32,7 +32,7 @@ checkRestauraRData(
 
 \item{cooccur}{A matrix with co-occurrence probabilities between species.}
 
-\item{restRemove}{Matrix with species proportion to remove in restoration sites.}
+\item{restRemoval}{Matrix with species proportion to remove in restoration sites.}
 
 \item{asList}{A logical argument to specify if return the results in as list format or trigger errors/warnings directly.}
 }
@@ -43,7 +43,7 @@ A list with the elements when `asList = TRUE`:
 \item{checkWarning}{Character vector containing warning messages.}
 }
 \description{
-Internal function to data validation for restauraR package inputs
+Internal function for data validation of restauraR package inputs
 }
 \seealso{
 \code{\link{selectCommunities}}

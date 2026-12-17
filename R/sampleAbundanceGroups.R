@@ -5,7 +5,7 @@
 sampleAbundanceGroups <- function(nRich1, nRich2, nInd1, nInd2, cvAbund = 1, prob = NULL, returnProp = FALSE, method = "proportions", cooccur = NULL, minAbund = NULL, group, probGroupRich, probGroupAbund){
   METHOD <- c("proportions", "individuals")
   method0 <- pmatch(method, METHOD)
-  # The length of group is equal the sPool
+  # The length of group is equal the nPool
   res <- rep(0, length = length(group))
   uniqueGroups <- unique(group)
   richTemp <- nRich1:nRich2
@@ -46,7 +46,7 @@ sampleAbundanceGroups <- function(nRich1, nRich2, nInd1, nInd2, cvAbund = 1, pro
     if(nSppiTEMP>0 && splitRichRand[l]>0 && (method0 == 1 || (method0 == 2 && nIndTEMP[l] > 0))){
       res[secFilter] <- sampleAbundance(nRich1 = splitRichRand[l], 
                                         nRich2 = splitRichRand[l], 
-                                        sPool = nSppiTEMP, 
+                                        nPool = nSppiTEMP, 
                                         nInd1 = nIndTEMP[l],
                                         nInd2 = nIndTEMP[l],
                                         cvAbund = cvAbund, 

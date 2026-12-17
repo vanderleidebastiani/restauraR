@@ -30,7 +30,7 @@ plotResultsDumbbell <- function(x, parameters, showReference = TRUE){
     stop("The selection results must contain only a single simulation selected per site")
   }
   if(!all(resu$Site %in% supp$Site) || !all(supp$Site %in% resu$Site)){
-    stop("The supplementary sites names must match with selection sites names")
+    stop("The supplementary site names must match the selection site names")
   }
   resu <- data.table::data.table(resu)
   supp <- data.table::data.table(supp)

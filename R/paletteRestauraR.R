@@ -1,4 +1,4 @@
-#' @title Internal function. A custom palette to use in plots
+#' @title Internal function to return a custom palette for plots
 #' @encoding UTF-8
 #' @returns A character vector with default palette.
 #' @author See \code{\link{restauraR-package}}.

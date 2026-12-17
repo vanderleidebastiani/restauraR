@@ -10,18 +10,18 @@ mergeSimulations <- function(...) {
   if(!all(sapply(ARGS, function(x) inherits(x, "simRest")))){
     stop("All objects must be of class simRest")
   }
-  # Group
-  group <- lapply(ARGS, function(x) x$simulation$group)
-  group <- lapply(group, data.table::as.data.table, keep.rownames = FALSE)
-  group <- data.table::rbindlist(group, use.names = TRUE, fill = TRUE)
-  RES$simulation$group <- data.frame(group)
+  # Info
+  restInfo <- lapply(ARGS, function(x) x$simulation$info)
+  restInfo <- lapply(restInfo, data.table::as.data.table, keep.rownames = FALSE)
+  restInfo <- data.table::rbindlist(restInfo, use.names = TRUE, fill = TRUE)
+  RES$simulation$info <- data.frame(restInfo)
   # Composition
   comp <- lapply(ARGS, function(x) x$simulation$composition)
   comp <- lapply(comp, data.table::as.data.table, keep.rownames = TRUE)
   comp <- data.table::rbindlist(comp, use.names = TRUE, fill = TRUE)
-  resRowNames <- comp$rn
+  compRowNames <- comp$rn
   comp <- as.matrix(comp[, -1, drop = FALSE])
-  rownames(comp) <- resRowNames
+  rownames(comp) <- compRowNames
   comp[is.na(comp)] <- 0
   RES$simulation$composition <- comp
   # Baseline
@@ -34,14 +34,14 @@ mergeSimulations <- function(...) {
   baseline[is.na(baseline)] <- 0
   RES$simulation$baseline <- baseline
   # Composition to remove
-  baseRemove <- lapply(ARGS, function(x) x$simulation$remove)
-  baseRemove <- lapply(baseRemove, data.table::as.data.table, keep.rownames = TRUE)
-  baseRemove <- data.table::rbindlist(baseRemove, use.names = TRUE, fill = TRUE)
-  baseRemoveRowNames <- baseRemove$rn
-  baseRemove <- as.matrix(baseRemove[, -1, drop = FALSE])
-  rownames(baseRemove) <- baseRemoveRowNames
-  baseRemove[is.na(baseRemove)] <- 0
-  RES$simulation$remove <- baseRemove
+  baseRemoval <- lapply(ARGS, function(x) x$simulation$removal)
+  baseRemoval <- lapply(baseRemoval, data.table::as.data.table, keep.rownames = TRUE)
+  baseRemoval <- data.table::rbindlist(baseRemoval, use.names = TRUE, fill = TRUE)
+  baseRemovalRowNames <- baseRemoval$rn
+  baseRemoval <- as.matrix(baseRemoval[, -1, drop = FALSE])
+  rownames(baseRemoval) <- baseRemovalRowNames
+  baseRemoval[is.na(baseRemoval)] <- 0
+  RES$simulation$removal <- baseRemoval
   # Results
   results <- lapply(ARGS, function(x) x$simulation$results)
   checkNull <- sapply(results, function(x) is.null(x))

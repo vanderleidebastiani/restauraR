@@ -10,24 +10,24 @@ extractResults(
   type = "simResults",
   dbFormat = FALSE,
   traits = NULL,
-  ava = NULL
+  sppAvailable = NULL
 )
 }
 \arguments{
 \item{x}{An object of class "simRest" or "simRestSelect" to extract the results.}
 
-\item{type}{An option to extract results, partial match to "simComposition", "simGroup", "simBaseline", "simAdditions", "simSubtractions", "simResults", "simMultifunctionality", "simMultisiteResults", "simMultisiteCombinations", "simUnavailableSpecies", "refComposition", "refResults", "refMultifunctionality", "supComposition", "supResults", "supMultifunctionality". See value below.}
+\item{type}{An option to extract results, partial match to "simComposition", "simInfo", "simBaseline", "simAdditions", "simSubtractions", "simResults", "simMultifunctionality", "simMultisiteResults", "simMultisiteCombinations", "simUnavailableSpecies", "refComposition", "refResults", "refMultifunctionality", "supComposition", "supResults", "supMultifunctionality". See value below.}
 
 \item{dbFormat}{Logical argument to specify if return species composition in database format, a data.frame with three columns: "Site", "Species", "Abundance".}
 
 \item{traits}{Data frame or matrix with species traits. Traits as columns and species as rows.}
 
-\item{ava}{Character vector specifying the trait name that indicates the availability of species in traits data (binary: 1 = available, 0 = unavailable).}
+\item{sppAvailable}{Character vector specifying the trait name that indicates the availability of species in traits data (binary: 1 = available, 0 = unavailable).}
 }
 \value{
 A data.frame or matrix according to the chosen method:
 \item{simComposition}{Matrix with species composition for simulated communities.}
-\item{simGroup}{Data frame with complementary information for simulated sites.}
+\item{simInfo}{Data frame with complementary information for simulated sites.}
 \item{simBaseline}{Matrix with baseline species composition for simulated communities.}
 \item{simAdditions}{Matrix with species additions for simulated communities.}
 \item{simSubtractions}{Matrix with species subtractions (to remove) for simulated communities.}

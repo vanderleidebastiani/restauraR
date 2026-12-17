@@ -63,7 +63,7 @@ DiagrammeR::grViz(
       
       viewResults[label = <Visualise results<br/><i>viewResults</i>>, fillcolor = Goldenrod]
       extractResults[label = <Extract and export results<br/><i>extractResults</i>>, fillcolor = Goldenrod]
-      mergeSelection[label = <Merge selections scenarios<br/><i>mergeSelection</i>>, fillcolor = Plum]
+      mergeSelections[label = <Merge selections scenarios<br/><i>mergeSelections</i>>, fillcolor = Plum]
       mergeSimulations[label = <Merge simulations scenarios<br/><i>mergeSimulations</i>>, fillcolor = Plum]
       
       # Edges
@@ -86,8 +86,8 @@ DiagrammeR::grViz(
       standardiseParameters -> selectCommunities
       computeMultifunctionality -> selectCommunities
       standardiseParameters -> computeMultifunctionality
-      selectCommunities -> mergeSelection
-      mergeSelection -> selectCommunities
+      selectCommunities -> mergeSelections
+      mergeSelections -> selectCommunities
       selectCommunities -> optimiseSelection 
       optimiseSelection -> viewResults 
       optimiseSelection -> extractResults
@@ -97,7 +97,7 @@ DiagrammeR::grViz(
       # Rank
       {rank = same; computeParameters dataSupplementaryComp}
       {rank = same; simulateCommunities mergeSimulations dataRefenceComp}
-      {rank = same; selectCommunities mergeSelection}
+      {rank = same; selectCommunities mergeSelections}
       
      }"
 )
@@ -115,7 +115,7 @@ The species assemblages are generated with the `simulateCommunities` function. T
 
 The sampling of species is performed using the entire species pool or sampling species based on functional traits or a desired trait structure. If the `maxDiver` argument is specified, sampling is performed with species that maximise the functional diversity. Simultaneously, the `constCWM` argument can constrain the community-weighted mean trait values across the full range of each trait, enabling local maximisation of functional diversity while respecting those constraints.
 
-To obtain a high number of restoration solutions, all runs of the `simulateCommunities` function return a set of simulated communities with random species distribution, with additional composition based on rules set with `maxDiver` and `constCWM` arguments. Similarly, if the species available are informed in the `ava` argument, the sampling of species compositions is performed also with only available species for restoration. Thus, the function returns a wide range of variability in composition for posterior selection, including compositions with available and unavailable species.
+To obtain a high number of restoration solutions, all runs of the `simulateCommunities` function return a set of simulated communities with random species distribution, with additional composition based on rules set with `maxDiver` and `constCWM` arguments. Similarly, if the species available are informed in the `sppAvailable` argument, the sampling of species compositions is performed also with only available species for restoration. Thus, the function returns a wide range of variability in composition for posterior selection, including compositions with available and unavailable species.
 
 The framework returns a community matrix indicating the composition of individuals that need to be added for each species. If no established communities are provided, the simulated communities are set as empty communities (sites to restore start with no species, and all species must be planted for restoration). Alternatively, if established communities are specified, the new species and individuals are introduced into the established communities (sites to restore can start with pre-existing species). Thus, it is possible to increase the number of ecosystem functions in ongoing restoration sites and follow an approach of adaptive management.
 
@@ -174,7 +174,7 @@ The restauraR package includes functions to merge result sets from different ope
 
 The function `mergeSimulations` concatenates simulated communities generated under different scenarios. For example, some restoration sites can be generated from empty communities, while in another scenario, the species composition can be generated based on established communities. Thus, both scenarios can be concatenated for subsequent steps, such as parameter calculations.
 
-The function `mergeSelection` concatenates different selection procedures. For example, if restoration sites have diverse restoration targets, the selection can be performed in distinct steps and then concatenated.
+The function `mergeSelections` concatenates different selection procedures. For example, if restoration sites have diverse restoration targets, the selection can be performed in distinct steps and then concatenated.
 
 ## Multi-site approach
 
@@ -254,10 +254,10 @@ The simulations are performed using the `simulateCommunities` function by specif
 # First scenario: starting with empty communities
 scenarioA <- simulateCommunities(traits = traits, # Species traits data
                                  # Column name that indicates the availability of species
-                                 ava = "Available", 
-                                 it = 100, # Number of simulations
-                                 # Species richness constraints, min = 10, max = 15
-                                 rich = c(10, 15),  
+                                 sppAvailable = "Available", 
+                                 iterations = 100, # Number of iterations
+                                 # Species richness range, min = 10, max = 15
+                                 richness = c(10, 15),  
                                  # Maximise functional diversity of all traits
                                  maxDiver = c("BT", "SLA", "Height", "Seed"), 
                                  # Constrain communities by bark thickness trait
@@ -286,9 +286,9 @@ scenarioA
 scenarioB <- simulateCommunities(traits = traits, 
                                  # Species composition for restoration sites
                                  restComp = restorationSites, 
-                                 ava = "Available", 
-                                 it = 100, 
-                                 rich = c(10, 15), 
+                                 sppAvailable = "Available", 
+                                 iterations = 100, 
+                                 richness = c(10, 15), 
                                  maxDiver = c("BT", "SLA", "Height", "Seed"),
                                  constCWM = "BT", 
                                  method = "proportions",
@@ -334,12 +334,13 @@ For each simulated community, you can count species unavailable, compute richnes
 allScenarios <- computeParameters(x = allScenarios,
                                   traits = traits, 
                                   # Column name that indicates the availability of species
-                                  ava = "Available", 
+                                  sppAvailable = "Available", 
                                   cwm = "BT", # Traits for CWM calculation
                                   rao = c("SLA", "Height", "Seed"), # Traits for Rao calculation
                                   # Column name that indicates the cost per individual
                                   cost = "Cost", 
-                                  dens = "Density", # Column name that species planting density
+                                  # Column name that species planting density
+                                  plantingDensity = "Density", 
                                   # Traits for dissimilarity calculation
                                   dissimilarity = c("SLA", "Height", "Seed"), 
                                   # Species composition in the reference site
@@ -372,12 +373,12 @@ list2rao
 # Compute functional parameters
 allScenariosAlternative <- computeParameters(x = allScenarios,
                                              traits = traits,
-                                             ava = "Available",
+                                             sppAvailable = "Available",
                                              cwm = "BT",
                                              # List with the two sets of trait names
                                              rao = list2rao, 
                                              cost = "Cost",
-                                             dens = "Density",
+                                             plantingDensity = "Density",
                                              reference = referenceSites)
 ```
 
@@ -411,7 +412,7 @@ The multifunctionality can also be computed after the basic parameter calculatio
 # Compute multifunctionality
 allScenarios <- computeMultifunctionality(x = allScenarios, 
                                           # Logical tests for multifunctionality assessment
-                                          tests = c("CWM_BT > 6",
+                                          logicTest = c("CWM_BT > 6",
                                                     "rao > 0.25")) 
 ```
 
@@ -449,7 +450,7 @@ resSelectSim <- selectCommunities(resSelectSim,
 
 ```{r}
 # Additional selection with multifunctionality
-targetSelect3 <- c("alphamultifunctionality >= 2")
+targetSelect3 <- c("alphaMultifunctionality >= 2")
 resSelectSim <- selectCommunities(resSelectSim, 
                                    testsFilter = targetSelect3)
 ```
@@ -485,11 +486,11 @@ resSelectSimPart2 <- selectCommunities(allScenarios,
 
 ```{r}
 # Then merge
-resSelectSimMerged <- mergeSelection(resSelectSimPart1, resSelectSimPart2) # Scenarios to merge
+resSelectSimMerged <- mergeSelections(resSelectSimPart1, resSelectSimPart2) # Scenarios to merge
 ```
 
 ```{r, echo = FALSE}
-resSelectSimMerged$call <- "mergeSelection(...)"
+resSelectSimMerged$call <- "mergeSelections(...)"
 ```
 
 ```{r}

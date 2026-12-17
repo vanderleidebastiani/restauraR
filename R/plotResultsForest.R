@@ -32,13 +32,13 @@ plotResultsForest <- function(x, parameters, highlight = c("ResultType", "Scenar
     dataPlot$ResultType <- factor(dataPlot$ResultType, levels = rev(c("Simulation", "Reference", "Supplementary")))
   }
   if(highlight == "Scenario"){
-    sceNames <- unique(dataPlot$Scenario)
-    sceNames <- sceNames[!is.na(sceNames)]
-    blues <- if(length(sceNames) == 0) character(0) else if (length(sceNames) == 1) paletteRestauraR()[["DarkBlue"]] else scales::pal_hue(h = c(195, 217), c = 100, l = 10)(length(sceNames))
+    scenarioNames <- unique(dataPlot$Scenario)
+    scenarioNames <- scenarioNames[!is.na(scenarioNames)]
+    blues <- if(length(scenarioNames) == 0) character(0) else if (length(scenarioNames) == 1) paletteRestauraR()[["DarkBlue"]] else scales::pal_hue(h = c(195, 217), c = 100, l = 10)(length(scenarioNames))
     pal <- c(paletteRestauraR()[c("Magenta", "Orange")], blues)
-    names(pal) <- c("Reference", "Supplementary", sceNames)
+    names(pal) <- c("Reference", "Supplementary", scenarioNames)
     dataPlot$Scenario <- ifelse(is.na(dataPlot$Scenario), dataPlot$ResultType, dataPlot$Scenario)
-    dataPlot$Scenario <- factor(dataPlot$Scenario, levels = rev(c(sceNames, "Reference", "Supplementary")))
+    dataPlot$Scenario <- factor(dataPlot$Scenario, levels = rev(c(scenarioNames, "Reference", "Supplementary")))
   }
   if(highlight == "Site"){
     simNames <- unique(dataPlot$Site[dataPlot$ResultType == "Simulation"])
