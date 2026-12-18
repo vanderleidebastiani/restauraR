@@ -95,7 +95,7 @@
 #' scenario
 #' # Compute multifunctionality
 #' scenario <- computeMultifunctionality(x = scenario,
-#'                                  logicTest = c("CWM_BT > 5.9",
+#'                                  logicTest = c("cwm_BT > 5.9",
 #'                                            "rao > 0.2"))
 #' scenario
 #' @export
@@ -209,7 +209,7 @@ computeParameters <- function(x, traits, sppAvailable = NULL, cwm = NULL, cwv = 
       stop("The sppAvailable argument must be a character vector specifying a single column from the traits data frame")
     }
     UNA <- apply(composition, 1, FUN = function(a) sum(a[!as.logical(traits[,sppAvailable])] > 0) )
-    out <- cbind(out, unavailable = UNA)
+    out <- cbind(out, nSppUnavailable = UNA)
   }
   # Richness
   S <- apply(composition, 1, FUN = function(a) sum(a > 0))
@@ -224,7 +224,7 @@ computeParameters <- function(x, traits, sppAvailable = NULL, cwm = NULL, cwv = 
     }
     traitsSub <- traits[, cwm, drop = FALSE]
     CWM <- SYNCSA::matrix.t(composition, traitsSub, scale = FALSE)$matrix.T
-    colnames(CWM) <- paste0("CWM_", colnames(CWM))
+    colnames(CWM) <- paste0("cwm_", colnames(CWM))
     out <- cbind(out, CWM)
   }
   # CWV
@@ -234,7 +234,7 @@ computeParameters <- function(x, traits, sppAvailable = NULL, cwm = NULL, cwv = 
     }
     traitsSub <- traits[, cwv, drop = FALSE]
     CWV <- calcCWV(composition, traitsSub)
-    colnames(CWV) <- paste0("CWV_", colnames(CWV))
+    colnames(CWV) <- paste0("cwv_", colnames(CWV))
     out <- cbind(out, CWV)
   }
   # Rao diversity
@@ -290,10 +290,12 @@ computeParameters <- function(x, traits, sppAvailable = NULL, cwm = NULL, cwv = 
         densityMat <- as.matrix(traits[, plantingDensity, drop = FALSE])
         costMat <- costMat*densityMat
         COST <- composition%*%costMat
+        colnames(COST) <- "cost"
         out <- cbind(out, cost = COST)
       } 
     } else{ # If all integer (individuals method)
       COST <- composition%*%costMat
+      colnames(COST) <- "cost"
       out <- cbind(out, cost = COST)
     }
   }

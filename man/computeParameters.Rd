@@ -139,7 +139,7 @@ scenario <- standardiseParameters(x = scenario,
 scenario
 # Compute multifunctionality
 scenario <- computeMultifunctionality(x = scenario,
-                                 logicTest = c("CWM_BT > 5.9",
+                                 logicTest = c("cwm_BT > 5.9",
                                            "rao > 0.2"))
 scenario
 }

@@ -169,7 +169,7 @@ extractResults <- function(x, type = "simResults", dbFormat = FALSE, traits = NU
              stop("The sppAvailable argument must be a character vector specifying a single column from the traits data frame")
            }
            unaSpp <- rownames(traits)[!as.logical(traits[,sppAvailable])]
-           res <- data.frame(UnavailableSpp = intersect(unaSpp, sppSelected))
+           res <- data.frame(unavailableSpp = intersect(unaSpp, sppSelected))
          },
          refComposition = {
            res <- x$reference$composition

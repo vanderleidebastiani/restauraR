@@ -58,13 +58,13 @@
 #' scenario
 #' # Compute multifunctionality
 #' scenario <- computeMultifunctionality(scenario,
-#'                                       logicTest = c("CWM_BT > 5.9",
+#'                                       logicTest = c("cwm_BT > 5.9",
 #'                                                 "rao > 0.2"))
 #' scenario
 #' # Select communities - Priority selection
 #' scenarioSelected <- selectCommunities(x = scenario,
 #'                                       testsPriority = c("simpson > 0.92",
-#'                                                         "CWM_BT > 6"),
+#'                                                         "cwm_BT > 6"),
 #'                                       siteGroup = "Site",
 #'                                       singleSelection = FALSE)
 #' scenarioSelected

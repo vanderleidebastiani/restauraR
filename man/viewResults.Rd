@@ -241,20 +241,20 @@ scenario <- computeParameters(x = scenario,
 scenario
 # Compute multifunctionality
 scenario <- computeMultifunctionality(scenario,
-                                      logicTest = c("CWM_BT > 9",
+                                      logicTest = c("cwm_BT > 9",
                                                 "rao > 0.2"))
 scenario
 # Select communities - Priority selection - Multiple selection
 scenarioSelectedMultiple <- selectCommunities(x = scenario,
                                               testsPriority = c("simpson > 0.98",
-                                                                "CWM_BT > 9"),
+                                                                "cwm_BT > 9"),
                                               siteGroup = "Site",
                                               singleSelection = FALSE)
 scenarioSelectedMultiple
 # Select communities - Priority selection - Single selection
 scenarioSelectedSingle <- selectCommunities(x = scenario,
                                             testsPriority = c("simpson > 0.98",
-                                                              "CWM_BT > 9"),
+                                                              "cwm_BT > 9"),
                                             siteGroup = "Site",
                                             singleSelection = TRUE)
 scenarioSelectedSingle

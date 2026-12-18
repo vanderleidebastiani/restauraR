@@ -62,14 +62,14 @@
 #' scenario
 #' # Select communities - Filter selection
 #' scenarioSelectedFilter <- selectCommunities(x = scenario,
-#'                                             testsFilter = c("CWM_BT > 5.9",
+#'                                             testsFilter = c("cwm_BT > 5.9",
 #'                                                             "rao > 0.2"))
 #' scenarioSelectedFilter
 #' # Select communities - Priority selection
 #' scenarioSelectedPriority <- selectCommunities(x = scenario,
-#'                                               testsPriority = c("CWM_BT > 5.9",
+#'                                               testsPriority = c("cwm_BT > 5.9",
 #'                                                                 "rao > 0.2",
-#'                                                                 "Cost == 'MIN'"))
+#'                                                                 "cost == 'MIN'"))
 #' scenarioSelectedPriority
 #' @export
 selectCommunities <- function(x, testsFilter = NULL, testsPriority = NULL, siteGroup = NULL, singleSelection = FALSE, testsMultisite = NULL){

@@ -349,16 +349,16 @@ viewResults(resultsSim,
              showReference = TRUE)
 viewResults(resultsSim,
              type = "Histogram",
-             parameters = "CWM_Zoochory",
+             parameters = "cwm_Zoochory",
              showReference = TRUE)
 viewResults(resultsSim,
              type = "Histogram",
-             parameters = "CWM_WoodDensity",
+             parameters = "cwm_WoodDensity",
              showReference = TRUE)
 # Scatter plots
 viewResults(resultsSim, 
              type = "ScatterPlot",
-             parameters = c("CWM_WoodDensity", "rao"), 
+             parameters = c("cwm_WoodDensity", "rao"), 
              showReference = TRUE)
 ```
 
@@ -369,7 +369,7 @@ Simulated communities are selected through logical tests on calculated metrics. 
 
 ```{r}
 # Set ecological thresholds for community selection
-thresholds <- c("CWM_Zoochory > 0.8", # Minimum 80% zoochorous species (CWM over binary trait)
+thresholds <- c("cwm_Zoochory > 0.8", # Minimum 80% zoochorous species (CWM over binary trait)
                 "rao > 0.3", # Functional diversity minimum
                 # Maximum 0.5 functional dissimilarity from reference sites
                 "functionalDissimilarity < 0.5") 

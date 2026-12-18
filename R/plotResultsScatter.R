@@ -42,14 +42,14 @@ plotResultsScatter <- function(x, parameters, showReference = TRUE, showSuppleme
         stop("The argument parameters must be of length 2")
       }
       valuesTestsEval <- extractValuesLogicTest(parameters, testsFilter, allowMultiple = TRUE)
-      if(showAvailability && !is.null(resResults$unavailable)){
+      if(showAvailability && !is.null(resResults$nSppUnavailable)){
         # Set names in the palette
         names(pal) <- c("Simulation selected - unavailable", "Simulation selected - available", "Simulation not selected - unavailable", "Simulation not selected - available", "Reference", "Supplementary")
-        resResults$Legend <- ifelse(resResults$unavailable == 0 & selTemp, 
+        resResults$Legend <- ifelse(resResults$nSppUnavailable == 0 & selTemp, 
                                     "Simulation selected - available",
-                                    ifelse(resResults$unavailable > 0 & selTemp,
+                                    ifelse(resResults$nSppUnavailable > 0 & selTemp,
                                            "Simulation selected - unavailable",
-                                           ifelse(resResults$unavailable == 0 & !selTemp,
+                                           ifelse(resResults$nSppUnavailable == 0 & !selTemp,
                                                   "Simulation not selected - available",
                                                   "Simulation not selected - unavailable")))
         resResults$Legend <- factor(resResults$Legend, c("Simulation selected - available", "Simulation selected - unavailable", 
@@ -64,10 +64,10 @@ plotResultsScatter <- function(x, parameters, showReference = TRUE, showSuppleme
       }
     } else{
       # Set legend to unavailable and available species
-      if(showAvailability && !is.null(resResults$unavailable)){
+      if(showAvailability && !is.null(resResults$nSppUnavailable)){
         # Set names in the palette
         names(pal) <- c("Simulation - unavailable", "Simulation - available", "Reference", "Supplementary")
-        resResults$Legend <- ifelse(resResults$unavailable == 0, "Simulation - available", "Simulation - unavailable")
+        resResults$Legend <- ifelse(resResults$nSppUnavailable == 0, "Simulation - available", "Simulation - unavailable")
         resResults$Legend <- factor(resResults$Legend, levels = c("Simulation - available", "Simulation - unavailable", "Reference", "Supplementary"))
       } else{
         # Set names in the palette

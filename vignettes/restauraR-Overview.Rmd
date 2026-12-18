@@ -412,7 +412,7 @@ The multifunctionality can also be computed after the basic parameter calculatio
 # Compute multifunctionality
 allScenarios <- computeMultifunctionality(x = allScenarios, 
                                           # Logical tests for multifunctionality assessment
-                                          logicTest = c("CWM_BT > 6",
+                                          logicTest = c("cwm_BT > 6",
                                                     "rao > 0.25")) 
 ```
 
@@ -436,14 +436,14 @@ Multiple selection steps can be performed sequentially, using increasingly restr
 
 ```{r}
 # Global selection (first step)
-targetSelect1 <- c("CWM_BT > 6", "rao > 0.25") # Logical tests for filter selection
+targetSelect1 <- c("cwm_BT > 6", "rao > 0.25") # Logical tests for filter selection
 resSelectSim <- selectCommunities(allScenarios, 
                                   testsFilter = targetSelect1)
 ```
 
 ```{r}
 # Additional selection (second step)
-targetSelect2 <- c("rao < 0.3", "Cost < 8000")
+targetSelect2 <- c("rao < 0.3", "cost < 8000")
 resSelectSim <- selectCommunities(resSelectSim, 
                                   testsFilter = targetSelect2)
 ```
@@ -506,7 +506,7 @@ Selection can also be performed hierarchically, following a priority order in a 
 # Selection Sites with the prefix "New"
 # Note the use of the keyword MIN to select the minimal value of the parameter
 # Logical tests for priority selection
-priorityTargets <- c("CWM_BT > 6", "rao > 0.25", "Cost == 'MIN'") 
+priorityTargets <- c("cwm_BT > 6", "rao > 0.25", "cost == 'MIN'") 
 resSelectSimPriority <- selectCommunities(allScenarios, 
                                           testsPriority = priorityTargets,
                                           # Column name to define site groups
@@ -592,7 +592,7 @@ viewResults(allScenarios,
 # Scatter plot of all simulations
 viewResults(allScenarios, 
             type = "ScatterPlot", 
-            parameters = c("richness", "Cost"), 
+            parameters = c("richness", "cost"), 
             showReference = TRUE) +
   ggplot2::labs(x = "Species richness", y = "Cost (USD/ha)") +
   ggplot2::labs(title = "All simulations")
@@ -602,7 +602,7 @@ viewResults(allScenarios,
 # Scatter plot of selected simulations
 viewResults(resSelectSimMerged, 
             type = "ScatterPlot", 
-            parameters = c("richness", "Cost"), 
+            parameters = c("richness", "cost"), 
             showReference = TRUE) +
   ggplot2::labs(x = "Species richness", y = "Cost (USD/ha)") +
   ggplot2::labs(title = "Selected simulations")
