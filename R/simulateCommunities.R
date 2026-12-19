@@ -204,6 +204,9 @@ simulateCommunities <- function(traits, restComp = NULL, restInfo = NULL, sppAva
       stop("For the individuals method, the minAbund argument must be NULL or a positive integer")
     }  
   }
+  if(!is.null(prefix)){
+    prefix <- paste0(prefix, "_")
+  }
   # Check data
   checkRestauraRData(traits = traits, 
                     restComp = restComp, 
