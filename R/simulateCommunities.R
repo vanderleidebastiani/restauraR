@@ -204,9 +204,6 @@ simulateCommunities <- function(traits, restComp = NULL, restInfo = NULL, sppAva
       stop("For the individuals method, the minAbund argument must be NULL or a positive integer")
     }  
   }
-  if(!is.null(prefix)){
-    prefix <- paste0(prefix, "_")
-  }
   # Check data
   checkRestauraRData(traits = traits, 
                     restComp = restComp, 
@@ -361,7 +358,11 @@ simulateCommunities <- function(traits, restComp = NULL, restInfo = NULL, sppAva
                              sppGroup = sppGroup, probGroupRich = probGroupRich, probGroupAbund = probGroupAbund,
                              progressbar = progBar, nTotal = nTotal, nCurrent = nCurrent)
     # Organize restInfo informations
-    restInfo <- data.frame(Simulation = paste0(prefix, rownames(propMatrix)))
+    if(!is.null(prefix)){
+      restInfo <- data.frame(Simulation = paste0(prefix, "_", rownames(propMatrix)))
+    } else{
+      restInfo <- data.frame(Simulation = rownames(propMatrix))
+    }
     propMatrixTable <- propMatrix
     # Baseline composition (all zero)
     restCompBaseline <- propMatrix
@@ -472,22 +473,31 @@ simulateCommunities <- function(traits, restComp = NULL, restInfo = NULL, sppAva
     if(methodTest == 1){
       propMatrixTable <- sweep(propMatrixTable, MARGIN = 1, rowSums(propMatrixTable), FUN = "/")
     }
-    rownames(propMatrixTable) <- as.vector(t(outer(rowNameRest, rowNamePropMatrix, FUN = paste0)))
+    rownames(propMatrixTable) <- as.vector(t(outer(paste0(rowNameRest, "_"), rowNamePropMatrix, FUN = paste0)))
     restName <- rep(rowNameRest, each = length(rowNamePropMatrix))
     # Organize restInfo informations
     if(!is.null(restInfo)){
       restInfo <- restInfo[rep(seq_len(nrow(restInfo)), each = length(rowNamePropMatrix)),, drop = FALSE]
-      restInfo <- data.frame(Simulation = paste0(prefix, rownames(propMatrixTable)), Site = restName, restInfo)
+      if(!is.null(prefix)){
+        restInfo <- data.frame(Simulation = paste0(prefix, "_", rownames(propMatrixTable)), Site = restName, restInfo)
+      } else{
+        restInfo <- data.frame(Simulation = rownames(propMatrixTable), Site = restName, restInfo)
+      }
     } else{
-      restInfo <- data.frame(Simulation = paste0(prefix, rownames(propMatrixTable)), Site = restName)
+      if(!is.null(prefix)){
+        restInfo <- data.frame(Simulation = paste0(prefix, "_", rownames(propMatrixTable)), Site = restName)
+      } else{
+        restInfo <- data.frame(Simulation = rownames(propMatrixTable), Site = restName)
+      }
     }
   }
-  # Organize restInfo informations
+  # Organize restInfo informations and set row names
   if(!is.null(prefix)){
     restInfo <- data.frame(Scenario = prefix, restInfo)
+    rownames(propMatrixTable) <- paste0(prefix, "_", rownames(propMatrixTable))
+  } else{
+    restInfo <- data.frame(Scenario = NA, restInfo)
   }
-  # Set row names
-  rownames(propMatrixTable) <- paste0(prefix, rownames(propMatrixTable))
   rownames(restInfo) <- NULL
   rownames(restCompBaseline) <- rownames(propMatrixTable)
   rownames(restCompRemoval) <- rownames(propMatrixTable)
